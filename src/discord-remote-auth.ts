@@ -4,10 +4,10 @@ import {
   fetchDiscordUser,
   type DiscordUserProfile
 } from './discord-auth';
-import { createSvgElement } from './svg-dom';
 
 const REMOTE_AUTH_WS_URL = 'wss://remote-auth-gateway.discord.gg/?v=2';
-const YOUTUBE_TV_URL = 'https://www.youtube.com/tv#/';
+const YOUTUBE_TV_URL =
+  'https://www.youtube.com/tv?env_forceFullAnimation=1&env_enableWebSpeech=1&env_enableVoice=1#/';
 
 interface RemoteAuthMessage {
   op: string;
@@ -43,36 +43,43 @@ function base64ToArrayBuffer(b64: string): ArrayBuffer {
   return bytes.buffer;
 }
 
-function renderQrSvgElement(url: string): SVGSVGElement {
-  const qr = qrcode(0, 'M');
+function renderQrCanvasElement(url: string): HTMLCanvasElement {
+  const qr = qrcode(0, 'L');
   qr.addData(url);
   qr.make();
+
   const count = qr.getModuleCount();
-  const margin = 3;
-  const total = count + margin * 2;
-  const svg = createSvgElement('svg', {
-    viewBox: `0 0 ${total} ${total}`,
-    shapeRendering: 'crispEdges'
-  });
-  svg.appendChild(
-    createSvgElement('rect', {
-      width: String(total),
-      height: String(total),
-      fill: '#ffffff'
-    })
-  );
-  let pathData = '';
-  for (let r = 0; r < count; r++) {
-    for (let c = 0; c < count; c++) {
-      if (qr.isDark(r, c)) {
-        pathData += `M${c + margin},${r + margin}h1v1h-1z`;
+  const margin = 4;
+  const cellSize = 9;
+  const totalPx = (count + margin * 2) * cellSize;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = totalPx;
+  canvas.height = totalPx;
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  canvas.style.imageRendering = 'pixelated';
+
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, totalPx, totalPx);
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) {
+          ctx.fillRect(
+            (c + margin) * cellSize,
+            (r + margin) * cellSize,
+            cellSize,
+            cellSize
+          );
+        }
       }
     }
   }
-  if (pathData) {
-    svg.appendChild(createSvgElement('path', { d: pathData, fill: '#000000' }));
-  }
-  return svg;
+
+  return canvas;
 }
 
 function parseScannedUserPayload(payload: string): {
@@ -105,7 +112,6 @@ function mountDiscordRemoteAuthPage() {
     window.location.href = YOUTUBE_TV_URL;
   };
 
-  document.title = 'Snowtube ❄️ — Discord QR Sign In';
   if (document.head) {
     document.head.replaceChildren();
   }
@@ -114,6 +120,9 @@ function mountDiscordRemoteAuthPage() {
   }
 
   const head = document.head ?? document.createElement('head');
+  const titleTag = document.createElement('title');
+  titleTag.textContent = 'Snowtube ❄️ — Discord QR Sign In';
+  head.appendChild(titleTag);
   const style = document.createElement('style');
   style.textContent = `
     * { box-sizing: border-box; }
@@ -128,29 +137,29 @@ function mountDiscordRemoteAuthPage() {
       padding: 40px;
     }
     .st-ra-card {
-      width: 820px; max-width: 94vw;
-      background: rgba(10, 23, 46, 0.92);
+      width: 960px; max-width: 94vw;
+      background: rgba(10, 23, 46, 0.96);
       border: 2px solid rgba(155, 210, 255, 0.35);
       border-radius: 28px;
       padding: 36px 42px;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 60px rgba(100, 180, 255, 0.18);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
       display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 36px;
+      grid-template-columns: 400px 1fr;
+      gap: 38px;
       align-items: center;
     }
     .st-ra-qr-box {
-      width: 280px; height: 280px;
+      width: 390px; height: 390px;
       background: #ffffff;
       border-radius: 20px;
-      padding: 14px;
+      padding: 12px;
       display: flex; align-items: center; justify-content: center;
       color: #11223a;
+      font-size: 20px;
       font-weight: 700;
       text-align: center;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-    .st-ra-qr-box svg { width: 100%; height: 100%; display: block; }
     .st-ra-title {
       margin: 0 0 10px 0;
       font-size: 32px;
@@ -372,7 +381,7 @@ function mountDiscordRemoteAuthPage() {
           case 'pending_remote_init': {
             if (!msg.fingerprint) break;
             const raUrl = `https://discord.com/ra/${msg.fingerprint}`;
-            qrBox.replaceChildren(renderQrSvgElement(raUrl));
+            qrBox.replaceChildren(renderQrCanvasElement(raUrl));
             statusEl.textContent =
               'Scan this QR code with your Discord mobile app!';
             break;

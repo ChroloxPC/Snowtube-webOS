@@ -72,6 +72,243 @@ function createConfigCheckbox(key) {
   return elmLabel;
 }
 
+let vkOverlay = null;
+let vkOpen = false;
+let vkReturnFocus = null;
+let vkOnSubmit = null;
+let vkValue = '';
+let vkShifted = false;
+let vkMasked = true;
+let vkPreviewEl = null;
+let vkShiftBtn = null;
+let vkMaskBtn = null;
+const vkCharButtons = [];
+
+const VK_ROWS = [
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '_'],
+  ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '.'],
+  ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+  ['z', 'x', 'c', 'v', 'b', 'n', 'm']
+];
+
+const VK_SHIFT_CHAR_MAP = new Map([
+  ['-', '!'],
+  ['_', '@'],
+  ['.', '#'],
+  ['1', '$'],
+  ['2', '%'],
+  ['3', '^'],
+  ['4', '&'],
+  ['5', '*'],
+  ['6', '('],
+  ['7', ')'],
+  ['8', '+'],
+  ['9', '='],
+  ['0', '/']
+]);
+
+function getVkChar(baseChar) {
+  if (!vkShifted) return baseChar;
+  if (VK_SHIFT_CHAR_MAP.has(baseChar)) {
+    return VK_SHIFT_CHAR_MAP.get(baseChar);
+  }
+  return baseChar.toUpperCase();
+}
+
+function refreshVkView() {
+  if (vkPreviewEl) {
+    if (!vkValue) {
+      vkPreviewEl.textContent = '(empty — use TV keys or Paste)';
+    } else if (vkMasked) {
+      vkPreviewEl.textContent = '•'.repeat(vkValue.length);
+    } else {
+      vkPreviewEl.textContent = vkValue;
+    }
+  }
+  if (vkShiftBtn) {
+    vkShiftBtn.classList.toggle('is-active', vkShifted);
+  }
+  if (vkMaskBtn) {
+    vkMaskBtn.textContent = vkMasked ? 'Show' : 'Hide';
+  }
+  for (const item of vkCharButtons) {
+    item.btn.textContent = getVkChar(item.base);
+  }
+}
+
+function closeVirtualKeyboard() {
+  if (!vkOverlay || !vkOpen) return;
+  vkOverlay.classList.remove('is-open');
+  vkOpen = false;
+  if (vkReturnFocus instanceof HTMLElement) {
+    vkReturnFocus.focus();
+  }
+}
+
+function ensureVirtualKeyboard() {
+  if (vkOverlay) return vkOverlay;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'snowtube-vk-overlay';
+
+  const dialog = document.createElement('div');
+  dialog.className = 'snowtube-vk-dialog';
+
+  const header = document.createElement('div');
+  header.className = 'snowtube-vk-header';
+
+  const title = document.createElement('div');
+  title.className = 'snowtube-vk-title';
+  title.textContent = '🔑 Discord Token Keyboard';
+
+  const hint = document.createElement('div');
+  hint.className = 'snowtube-vk-hint';
+  hint.textContent = 'D-Pad + OK to type • Back to cancel';
+
+  header.appendChild(title);
+  header.appendChild(hint);
+  dialog.appendChild(header);
+
+  const preview = document.createElement('div');
+  preview.className = 'snowtube-vk-preview';
+  vkPreviewEl = preview;
+  dialog.appendChild(preview);
+
+  for (let r = 0; r < VK_ROWS.length; r++) {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'snowtube-vk-row';
+
+    if (r === 3) {
+      const shiftBtn = document.createElement('button');
+      shiftBtn.type = 'button';
+      shiftBtn.className = 'snowtube-vk-key is-wide';
+      shiftBtn.textContent = 'Shift';
+      shiftBtn.addEventListener('click', () => {
+        vkShifted = !vkShifted;
+        refreshVkView();
+      });
+      vkShiftBtn = shiftBtn;
+      rowEl.appendChild(shiftBtn);
+    }
+
+    for (const ch of VK_ROWS[r]) {
+      const keyBtn = document.createElement('button');
+      keyBtn.type = 'button';
+      keyBtn.className = 'snowtube-vk-key';
+      keyBtn.textContent = ch;
+      keyBtn.addEventListener('click', () => {
+        vkValue += getVkChar(ch);
+        refreshVkView();
+      });
+      vkCharButtons.push({ btn: keyBtn, base: ch });
+      rowEl.appendChild(keyBtn);
+    }
+
+    if (r === 3) {
+      const bkBtn = document.createElement('button');
+      bkBtn.type = 'button';
+      bkBtn.className = 'snowtube-vk-key is-wide';
+      bkBtn.textContent = '⌫ Del';
+      bkBtn.addEventListener('click', () => {
+        vkValue = vkValue.slice(0, -1);
+        refreshVkView();
+      });
+      rowEl.appendChild(bkBtn);
+    }
+
+    dialog.appendChild(rowEl);
+  }
+
+  const actionRow = document.createElement('div');
+  actionRow.className = 'snowtube-vk-row';
+
+  const maskBtn = document.createElement('button');
+  maskBtn.type = 'button';
+  maskBtn.className = 'snowtube-vk-key is-wide';
+  maskBtn.textContent = 'Show';
+  maskBtn.addEventListener('click', () => {
+    vkMasked = !vkMasked;
+    refreshVkView();
+  });
+  vkMaskBtn = maskBtn;
+
+  const pasteBtn = document.createElement('button');
+  pasteBtn.type = 'button';
+  pasteBtn.className = 'snowtube-vk-key is-wide';
+  pasteBtn.textContent = 'Paste';
+  pasteBtn.addEventListener('click', async () => {
+    try {
+      if (!navigator.clipboard?.readText) {
+        showNotification('Clipboard paste not supported here', 2200, 'yellow');
+        return;
+      }
+      const clip = await navigator.clipboard.readText();
+      if (clip) {
+        vkValue = clip.trim();
+        refreshVkView();
+      } else {
+        showNotification('Clipboard is empty', 2000, 'yellow');
+      }
+    } catch {
+      showNotification('Clipboard read blocked by TV browser', 2200, 'yellow');
+    }
+  });
+
+  const clearBtn = document.createElement('button');
+  clearBtn.type = 'button';
+  clearBtn.className = 'snowtube-vk-key is-wide is-danger';
+  clearBtn.textContent = 'Clear';
+  clearBtn.addEventListener('click', () => {
+    vkValue = '';
+    refreshVkView();
+  });
+
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.className = 'snowtube-vk-key is-wide';
+  cancelBtn.textContent = 'Cancel';
+  cancelBtn.addEventListener('click', () => {
+    closeVirtualKeyboard();
+  });
+
+  const doneBtn = document.createElement('button');
+  doneBtn.type = 'button';
+  doneBtn.className = 'snowtube-vk-key is-wide is-primary';
+  doneBtn.textContent = 'Done & Connect';
+  doneBtn.addEventListener('click', () => {
+    const val = vkValue;
+    const cb = vkOnSubmit;
+    closeVirtualKeyboard();
+    cb?.(val);
+  });
+
+  actionRow.appendChild(maskBtn);
+  actionRow.appendChild(pasteBtn);
+  actionRow.appendChild(clearBtn);
+  actionRow.appendChild(cancelBtn);
+  actionRow.appendChild(doneBtn);
+  dialog.appendChild(actionRow);
+
+  overlay.appendChild(dialog);
+  document.body.appendChild(overlay);
+  vkOverlay = overlay;
+  return overlay;
+}
+
+function openVirtualKeyboard({ initialValue = '', returnFocusEl, onSubmit }) {
+  const overlay = ensureVirtualKeyboard();
+  vkValue = initialValue;
+  vkReturnFocus = returnFocusEl ?? document.activeElement;
+  vkOnSubmit = onSubmit;
+  vkOpen = true;
+  refreshVkView();
+  overlay.classList.add('is-open');
+  const firstKey = overlay.querySelector('.snowtube-vk-key');
+  if (firstKey instanceof HTMLElement) {
+    firstKey.focus();
+  }
+}
+
 function createDiscordRpcSection() {
   const wrap = document.createElement('div');
 
@@ -143,19 +380,32 @@ function createDiscordRpcSection() {
   tokenRow.className = 'snowtube-token-row';
 
   const tokenInput = document.createElement('input');
-  tokenInput.type = 'password';
-  tokenInput.className = 'snowtube-token-input';
-  tokenInput.placeholder = 'Or paste Discord Authorization Token…';
+  tokenInput.type = 'text';
+  tokenInput.autocomplete = 'off';
+  tokenInput.spellcheck = false;
+  tokenInput.className = 'snowtube-token-input is-masked';
+  tokenInput.placeholder = 'Press OK for TV Keyboard or paste token…';
 
+  let tokenMasked = true;
   const toggleMaskBtn = document.createElement('button');
   toggleMaskBtn.type = 'button';
   toggleMaskBtn.className = 'snowtube-ui-btn';
   toggleMaskBtn.textContent = 'Show';
   toggleMaskBtn.addEventListener('click', () => {
-    const isHidden = tokenInput.type === 'password';
-    tokenInput.type = isHidden ? 'text' : 'password';
-    toggleMaskBtn.textContent = isHidden ? 'Hide' : 'Show';
+    tokenMasked = !tokenMasked;
+    tokenInput.classList.toggle('is-masked', tokenMasked);
+    toggleMaskBtn.textContent = tokenMasked ? 'Show' : 'Hide';
   });
+
+  const tvKbBtn = document.createElement('button');
+  tvKbBtn.type = 'button';
+  tvKbBtn.className = 'snowtube-ui-btn';
+  tvKbBtn.textContent = 'TV Keyboard';
+
+  const pasteTokenBtn = document.createElement('button');
+  pasteTokenBtn.type = 'button';
+  pasteTokenBtn.className = 'snowtube-ui-btn';
+  pasteTokenBtn.textContent = 'Paste';
 
   const connectTokenBtn = document.createElement('button');
   connectTokenBtn.type = 'button';
@@ -165,8 +415,8 @@ function createDiscordRpcSection() {
   const feedback = document.createElement('div');
   feedback.className = 'snowtube-rpc-feedback';
 
-  connectTokenBtn.addEventListener('click', async () => {
-    const raw = tokenInput.value.trim();
+  const submitToken = async (rawVal) => {
+    const raw = rawVal.trim();
     if (!raw) {
       feedback.textContent = 'Enter a Discord authorization token first.';
       return;
@@ -180,9 +430,51 @@ function createDiscordRpcSection() {
       feedback.textContent =
         err instanceof Error ? err.message : 'Token authorization failed.';
     }
+  };
+
+  connectTokenBtn.addEventListener('click', () => {
+    void submitToken(tokenInput.value);
+  });
+
+  const launchKeyboard = (returnEl) => {
+    openVirtualKeyboard({
+      initialValue: tokenInput.value,
+      returnFocusEl: returnEl,
+      onSubmit: (val) => {
+        tokenInput.value = val;
+        void submitToken(val);
+      }
+    });
+  };
+
+  tvKbBtn.addEventListener('click', () => launchKeyboard(tvKbBtn));
+  tokenInput.addEventListener('snowtubeOpenKeyboard', () =>
+    launchKeyboard(tokenInput)
+  );
+
+  pasteTokenBtn.addEventListener('click', async () => {
+    try {
+      if (!navigator.clipboard?.readText) {
+        feedback.textContent =
+          'Clipboard unavailable — use TV Keyboard or LG ThinQ app.';
+        return;
+      }
+      const text = await navigator.clipboard.readText();
+      if (text?.trim()) {
+        tokenInput.value = text.trim();
+        feedback.textContent = 'Pasted token from clipboard.';
+      } else {
+        feedback.textContent = 'Clipboard is empty.';
+      }
+    } catch {
+      feedback.textContent =
+        'Clipboard blocked — use TV Keyboard or LG ThinQ app.';
+    }
   });
 
   tokenRow.appendChild(tokenInput);
+  tokenRow.appendChild(tvKbBtn);
+  tokenRow.appendChild(pasteTokenBtn);
   tokenRow.appendChild(toggleMaskBtn);
   tokenRow.appendChild(connectTokenBtn);
   wrap.appendChild(tokenRow);
@@ -197,13 +489,7 @@ function createDiscordRpcSection() {
   return wrap;
 }
 
-function navigateOptionsPanel(panelRoot, dir) {
-  const activePanel = panelRoot.querySelector('.snowtube-ui-panel.is-active');
-  const candidates = [
-    ...panelRoot.querySelectorAll('.snowtube-ui-tab'),
-    ...(activePanel ? activePanel.querySelectorAll('button, input') : [])
-  ].filter((el) => el instanceof HTMLElement && !el.disabled);
-
+function navigateCandidates(candidates, dir) {
   if (candidates.length === 0) return;
 
   const current =
@@ -271,6 +557,16 @@ function navigateOptionsPanel(panelRoot, dir) {
       best.scrollIntoView({ block: 'nearest' });
     }
   }
+}
+
+function navigateOptionsPanel(panelRoot, dir) {
+  const activePanel = panelRoot.querySelector('.snowtube-ui-panel.is-active');
+  const candidates = [
+    ...panelRoot.querySelectorAll('.snowtube-ui-tab'),
+    ...(activePanel ? activePanel.querySelectorAll('button, input') : [])
+  ].filter((el) => el instanceof HTMLElement && !el.disabled);
+
+  navigateCandidates(candidates, dir);
 }
 
 function createOptionsPanel() {
@@ -438,6 +734,7 @@ function showOptionsPanel(visible) {
     optionsPanelVisible = true;
   } else if (!visible && optionsPanelVisible) {
     console.debug('Hiding options panel!');
+    if (vkOpen) closeVirtualKeyboard();
     document.body.classList.remove('snowtube-settings-open');
     optionsPanel.style.display = 'none';
     optionsPanel.blur();
@@ -465,6 +762,29 @@ const eventHandler = (evt) => {
       }
     }
     return false;
+  } else if (vkOpen && vkOverlay) {
+    if (evt.type === 'keydown') {
+      const vkButtons = [
+        ...vkOverlay.querySelectorAll('.snowtube-vk-key')
+      ].filter((el) => el instanceof HTMLElement);
+      if (evt.keyCode in ARROW_KEY_CODE) {
+        navigateCandidates(vkButtons, ARROW_KEY_CODE[evt.keyCode]);
+      } else if (evt.keyCode === 13) {
+        const activeEl = document.activeElement;
+        if (
+          evt instanceof KeyboardEvent &&
+          activeEl instanceof HTMLElement &&
+          vkOverlay.contains(activeEl)
+        ) {
+          activeEl.click();
+        }
+      } else if (evt.keyCode === 27 || evt.keyCode === 461) {
+        closeVirtualKeyboard();
+      }
+    }
+    evt.preventDefault();
+    evt.stopPropagation();
+    return false;
   } else if (optionsPanelVisible) {
     const activeEl = document.activeElement;
     const isTextInput =
@@ -473,17 +793,11 @@ const eventHandler = (evt) => {
 
     if (evt.type === 'keydown') {
       if (evt.keyCode in ARROW_KEY_CODE) {
-        if (
-          isTextInput &&
-          (ARROW_KEY_CODE[evt.keyCode] === 'left' ||
-            ARROW_KEY_CODE[evt.keyCode] === 'right')
-        ) {
-          return true;
-        }
         navigateOptionsPanel(optionsPanel, ARROW_KEY_CODE[evt.keyCode]);
       } else if (evt.keyCode === 13) {
-        if (isTextInput) return true;
-        if (
+        if (isTextInput && activeEl instanceof HTMLElement) {
+          activeEl.dispatchEvent(new CustomEvent('snowtubeOpenKeyboard'));
+        } else if (
           evt instanceof KeyboardEvent &&
           activeEl instanceof HTMLElement &&
           optionsPanel.contains(activeEl)
