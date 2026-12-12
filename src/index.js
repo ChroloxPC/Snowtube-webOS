@@ -1,5 +1,4 @@
 import './boot-splash.css';
-import { createSnowflakeSvg } from './svg-dom';
 import { extractLaunchParams, handleLaunch } from './utils';
 
 function buildBootSplash() {
@@ -8,6 +7,16 @@ function buildBootSplash() {
 
   const splash = document.createElement('div');
   splash.className = 'snowtube-boot';
+
+  const bg = document.createElement('img');
+  bg.className = 'snowtube-boot-bg';
+  bg.src = 'splashBackground-v1.png';
+  bg.alt = '';
+  splash.appendChild(bg);
+
+  const vignette = document.createElement('div');
+  vignette.className = 'snowtube-boot-vignette';
+  splash.appendChild(vignette);
 
   const aurora = document.createElement('div');
   aurora.className = 'snowtube-boot-aurora';
@@ -52,28 +61,32 @@ function buildBootSplash() {
   splash.appendChild(snow);
 
   const center = document.createElement('div');
-  center.className = 'snowtube-boot-center';
+  center.className = 'snowtube-boot-dock';
 
-  const ornament = document.createElement('div');
-  ornament.className = 'snowtube-boot-ornament';
-  ornament.appendChild(
-    createSnowflakeSvg({
-      className: 'snowtube-boot-flake-svg',
-      strokeWidth: 7,
-      detailed: true
-    })
-  );
-  center.appendChild(ornament);
+  const badge = document.createElement('div');
+  badge.className = 'snowtube-boot-badge';
+
+  const logoImg = document.createElement('img');
+  logoImg.className = 'snowtube-boot-logo';
+  logoImg.src = 'icon-512.png';
+  logoImg.alt = 'Snowtube Logo';
+  badge.appendChild(logoImg);
+
+  const textWrap = document.createElement('div');
+  textWrap.className = 'snowtube-boot-copy';
 
   const title = document.createElement('div');
   title.className = 'snowtube-boot-title';
   title.textContent = 'Snowtube ❄️';
-  center.appendChild(title);
+  textWrap.appendChild(title);
 
   const subtitle = document.createElement('div');
   subtitle.className = 'snowtube-boot-subtitle';
   subtitle.textContent = 'Winter Edition • PreMiD RPC';
-  center.appendChild(subtitle);
+  textWrap.appendChild(subtitle);
+
+  badge.appendChild(textWrap);
+  center.appendChild(badge);
 
   const bar = document.createElement('div');
   bar.className = 'snowtube-boot-bar';
