@@ -29,6 +29,10 @@ _Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standa
 ## 📸 Visual Preview
 
 <p align="center">
+  <img src="./screenshots/snowtube-live-tv.png" alt="Snowtube Running Live on LG webOS TV" width="88%" />
+</p>
+
+<p align="center">
   <img src="./assets/splashBackground-v1.png" alt="Snowtube Winter Christmas Splash Screen" width="88%" />
 </p>
 
