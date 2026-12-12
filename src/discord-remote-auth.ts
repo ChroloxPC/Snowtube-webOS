@@ -50,7 +50,7 @@ function renderQrCanvasElement(url: string): HTMLCanvasElement {
 
   const count = qr.getModuleCount();
   const margin = 4;
-  const cellSize = 9;
+  const cellSize = 11;
   const totalPx = (count + margin * 2) * cellSize;
 
   const canvas = document.createElement('canvas');
@@ -62,7 +62,8 @@ function renderQrCanvasElement(url: string): HTMLCanvasElement {
 
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#ffffff';
+    // Slightly softer white reduces OLED/LED bloom on TV cameras in dim rooms.
+    ctx.fillStyle = '#f2f5f9';
     ctx.fillRect(0, 0, totalPx, totalPx);
     ctx.fillStyle = '#000000';
     for (let r = 0; r < count; r++) {
@@ -137,25 +138,25 @@ function mountDiscordRemoteAuthPage() {
       padding: 40px;
     }
     .st-ra-card {
-      width: 960px; max-width: 94vw;
+      width: 1080px; max-width: 94vw;
       background: rgba(10, 23, 46, 0.96);
       border: 2px solid rgba(155, 210, 255, 0.35);
       border-radius: 28px;
-      padding: 36px 42px;
+      padding: 38px 44px;
       box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
       display: grid;
-      grid-template-columns: 400px 1fr;
-      gap: 38px;
+      grid-template-columns: 470px 1fr;
+      gap: 42px;
       align-items: center;
     }
     .st-ra-qr-box {
-      width: 390px; height: 390px;
-      background: #ffffff;
+      width: 460px; height: 460px;
+      background: #f2f5f9;
       border-radius: 20px;
-      padding: 12px;
+      padding: 14px;
       display: flex; align-items: center; justify-content: center;
       color: #11223a;
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 700;
       text-align: center;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -226,7 +227,7 @@ function mountDiscordRemoteAuthPage() {
   const hintEl = document.createElement('p');
   hintEl.className = 'st-ra-hint';
   hintEl.textContent =
-    'Open Discord on your phone → Settings → Scan QR Code, then approve the login to enable PreMiD YouTube Rich Presence on Snowtube.';
+    'Must use Discord Mobile App: Profile (bottom right) → Settings (⚙️) → Scan QR Code (not your phone camera app). Auto-refreshes every 110s.';
 
   const actions = document.createElement('div');
   actions.className = 'st-ra-actions';
@@ -256,6 +257,7 @@ function mountDiscordRemoteAuthPage() {
 
   let activeWs: WebSocket | null = null;
   let heartbeatTimer: number | null = null;
+  let refreshTimer: number | null = null;
   let keyPair: CryptoKeyPair | null = null;
   let cancelled = false;
 
@@ -263,6 +265,10 @@ function mountDiscordRemoteAuthPage() {
     if (heartbeatTimer !== null) {
       clearInterval(heartbeatTimer);
       heartbeatTimer = null;
+    }
+    if (refreshTimer !== null) {
+      clearTimeout(refreshTimer);
+      refreshTimer = null;
     }
     if (activeWs) {
       try {
@@ -383,11 +389,21 @@ function mountDiscordRemoteAuthPage() {
             const raUrl = `https://discord.com/ra/${msg.fingerprint}`;
             qrBox.replaceChildren(renderQrCanvasElement(raUrl));
             statusEl.textContent =
-              'Scan this QR code with your Discord mobile app!';
+              'Scan this QR code inside the Discord mobile app!';
+            if (refreshTimer !== null) clearTimeout(refreshTimer);
+            refreshTimer = window.setTimeout(() => {
+              if (!cancelled && activeWs === ws) {
+                void startSession();
+              }
+            }, 110000);
             break;
           }
 
           case 'pending_ticket': {
+            if (refreshTimer !== null) {
+              clearTimeout(refreshTimer);
+              refreshTimer = null;
+            }
             let scannedText = 'QR scanned!';
             if (msg.encrypted_user_payload) {
               const dec = await window.crypto.subtle.decrypt(
