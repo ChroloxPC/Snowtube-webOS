@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1930"/>
+      <stop offset="0.55" stop-color="#122a4e"/>
+      <stop offset="1" stop-color="#1b3a63"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.46" r="0.55">
+      <stop offset="0" stop-color="#ffd76a" stop-opacity="0.35"/>
+      <stop offset="0.6" stop-color="#ff9d3c" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff5a4d"/>
+      <stop offset="0.45" stop-color="#e21b1b"/>
+      <stop offset="1" stop-color="#9e0b0b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#d9a521"/>
+    </linearGradient>
+    <linearGradient id="holly" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f7a3d"/>
+      <stop offset="1" stop-color="#0c3f1e"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="8" y="8" width="496" height="496" rx="108" fill="url(#sky)"/>
+  <rect x="8" y="8" width="496" height="496" rx="108" fill="url(#glow)"/>
+
+  <!-- snow -->
+  <g fill="#ffffff">
+    <circle cx="86" cy="104" r="7" opacity="0.9"/>
+    <circle cx="140" cy="64" r="4" opacity="0.6"/>
+    <circle cx="424" cy="96" r="6" opacity="0.8"/>
+    <circle cx="452" cy="160" r="4" opacity="0.55"/>
+    <circle cx="72" cy="210" r="5" opacity="0.7"/>
+    <circle cx="432" cy="246" r="5" opacity="0.6"/>
+    <circle cx="62" cy="330" r="4" opacity="0.5"/>
+    <circle cx="452" cy="352" r="4" opacity="0.5"/>
+    <circle cx="112" cy="420" r="6" opacity="0.75"/>
+    <circle cx="404" cy="424" r="5" opacity="0.6"/>
+    <circle cx="250" cy="76" r="4" opacity="0.5"/>
+    <circle cx="316" cy="52" r="3" opacity="0.45"/>
+    <circle cx="190" cy="462" r="4" opacity="0.5"/>
+  </g>
+
+  <!-- hanging thread and cap -->
+  <line x1="256" y1="30" x2="256" y2="98" stroke="#cfe3ff" stroke-width="4" opacity="0.7"/>
+  <rect x="238" y="98" width="36" height="22" rx="8" fill="url(#gold)"/>
+
+  <!-- play-button ornament -->
+  <g>
+    <rect x="146" y="128" width="220" height="156" rx="44" fill="url(#red)"/>
+    <rect x="146" y="128" width="220" height="156" rx="44" fill="none" stroke="#ffd76a" stroke-opacity="0.55" stroke-width="4"/>
+    <!-- shine -->
+    <path d="M170 150 q 60 -22 130 -10 q 46 8 44 30 q -6 -26 -70 -30 q -70 -4 -104 10 z" fill="#ffffff" opacity="0.22"/>
+
+    <!-- snowflake -->
+    <g transform="translate(256 206)" stroke="#ffffff" stroke-width="7" stroke-linecap="round">
+      <line x1="0" y1="-44" x2="0" y2="44"/>
+      <line x1="-38" y1="-22" x2="38" y2="22"/>
+      <line x1="-38" y1="22" x2="38" y2="-22"/>
+      <g stroke-width="5">
+        <line x1="0" y1="-28" x2="-11" y2="-39"/>
+        <line x1="0" y1="-28" x2="11" y2="-39"/>
+        <line x1="0" y1="28" x2="-11" y2="39"/>
+        <line x1="0" y1="28" x2="11" y2="39"/>
+        <line x1="-24" y1="-14" x2="-36" y2="-8"/>
+        <line x1="-24" y1="-14" x2="-30" y2="-27"/>
+        <line x1="24" y1="14" x2="36" y2="8"/>
+        <line x1="24" y1="14" x2="30" y2="27"/>
+        <line x1="-24" y1="14" x2="-36" y2="8"/>
+        <line x1="-24" y1="14" x2="-30" y2="27"/>
+        <line x1="24" y1="-14" x2="36" y2="-8"/>
+        <line x1="24" y1="-14" x2="30" y2="-27"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- holly -->
+  <g transform="translate(368 356)">
+    <path d="M0 0 C 18 -34 58 -44 78 -26 C 54 -20 34 -6 24 14 C 12 8 4 4 0 0 Z" fill="url(#holly)"/>
+    <path d="M-10 18 C 4 52 44 68 72 54 C 48 44 30 26 22 4 C 10 10 0 14 -10 18 Z" fill="url(#holly)"/>
+    <circle cx="22" cy="14" r="9" fill="#d81f26"/>
+    <circle cx="40" cy="26" r="9" fill="#e8262d"/>
+    <circle cx="18" cy="32" r="8" fill="#b81219"/>
+  </g>
+
+  <!-- snow drift -->
+  <path d="M8 440 q 90 -46 190 -18 q 100 28 180 -6 q 70 -28 134 4 l 0 76 q -260 12 -504 0 z" fill="#eaf3ff" opacity="0.92"/>
+  <path d="M8 462 q 120 -30 250 -6 q 130 24 262 -10 l 0 54 q -260 10 -512 0 z" fill="#ffffff" opacity="0.9"/>
+</svg>

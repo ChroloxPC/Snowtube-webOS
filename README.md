@@ -1,166 +1,280 @@
-<h1 align="center">
-  YouTube Ad-Free
-</h1>
-<p align="center">
-  <img src="https://img.shields.io/github/stars/webosbrew/youtube-webos?style=flat-square&logo=github" alt="GitHub Stars">
-  <img src="https://img.shields.io/github/v/release/webosbrew/youtube-webos?style=flat-square" alt="Latest Release">
-  <img src="https://img.shields.io/github/contributors/webosbrew/youtube-webos?style=flat-square" alt="Contributors">
-  <img src="https://img.shields.io/github/downloads/webosbrew/youtube-webos/total?style=flat-square" alt="Total Downloads">
-  <img src="https://img.shields.io/badge/LG-webOS-000000?logo=webos&logoColor=white&style=flat-square" alt="webOS">
+<div align="center">
+
+<img src="./assets/icon-512.png" alt="Snowtube App Icon" width="144" height="144" />
+
+# ❄️ Snowtube for LG webOS
+
+**Winter Christmas Ad-Free YouTube for LG webOS TVs with Standalone PreMiD Discord Rich Presence**
+
+_Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standalone Discord QR & Token RPC_
+
+<p>
+  <a href="https://github.com/ChroloxPC/Snowtube-webOS/releases">
+    <img src="https://img.shields.io/github/v/release/ChroloxPC/Snowtube-webOS?style=for-the-badge&color=d8232a&logo=github" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/ChroloxPC/Snowtube-webOS/actions/workflows/main.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/ChroloxPC/Snowtube-webOS/main.yml?style=for-the-badge&label=Build&logo=githubactions&logoColor=white" alt="Build Status" />
+  </a>
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/License-GPL--3.0-23A55A?style=for-the-badge" alt="GPL-3.0 License" />
+  </a>
+  <img src="https://img.shields.io/badge/Platform-LG%20webOS%20TV-0f2747?style=for-the-badge&logo=lg&logoColor=white" alt="LG webOS TV" />
+  <img src="https://img.shields.io/badge/Discord%20RPC-PreMiD%20YouTube-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="PreMiD Discord RPC" />
 </p>
 
-<p align="center">
-  YouTube app for webOS TV with ad blocking and other enhancements
-</p>
-
-![Configuration Screen](./screenshots/1_sm.jpg?raw=true)
-![Segment Skipped](./screenshots/2_sm.jpg?raw=true)
+</div>
 
 ---
 
-## Features
+## 📸 Visual Preview
 
-- Ad Blocking
-- [SponsorBlock](https://sponsor.ajay.app/) Integration
-- [Autostart Support](#autostart)
-- Force Highest Video Quality
-- Audio-Only Mode (🟦 Blue button on remote)
-- Full Animation Support
-- Shorts Removal
-- Higher-Quality Thumbnails
-- On-Screen Clock Overlay
-- YouTube Logo Removal
-- Remove end screens
-- Bypass account selector screen
+<p align="center">
+  <img src="./assets/splashBackground-v1.png" alt="Snowtube Winter Christmas Splash Screen" width="88%" />
+</p>
+
+|                     Snowtube Settings (`[GREEN]` Button)                     |                       Discord QR Login & PreMiD Rich Presence                        |
+| :--------------------------------------------------------------------------: | :----------------------------------------------------------------------------------: |
+| ![Snowtube Settings UI Preview](./screenshots/snowtube-settings-preview.png) | ![Discord QR & PreMiD Rich Presence Preview](./screenshots/snowtube-rpc-preview.png) |
+
+---
+
+## ✨ Features
+
+### 🎄 Winter Christmas Theme & Animations
+
+- **Custom Identity & Icons**: Rebranded as **Snowtube ❄️** (`youtube.leanback.v4`) with custom Winter Christmas launcher icons, recents card, and deep midnight-navy tile styling.
+- **Animated Boot Opening Sequence**: Midnight aurora sky, twinkling starfield, fairy lights, falling snow, and a spinning snowflake ornament on startup (automatically skipped on voice/deep-link launches).
+- **In-App Festive Motion**: Frost-glass opening reveal, animated aurora bands, falling snowfall, twinkling holiday lights garland, shooting star, Santa sleigh flyover, and a candy-cane trimmed settings menu.
+- **Smart Playback Focus**: Automatically fades out and pauses ambient snow/lights during fullscreen video playback so your screen stays distraction-free (configurable in settings).
+
+### 🎮 Standalone PreMiD YouTube Discord Rich Presence
+
+- **Runs Natively on TV**: Connects directly from your LG TV to Discord Gateway (`wss://gateway.discord.gg/?v=10`) with **no PC or PreMiD desktop bridge required**.
+- **Authentic PreMiD Integration**: Uses PreMiD's YouTube Discord application (`463097721130188830`) with `Watching YouTube` status, video title & channel name, play/pause/live badges, synced progress timestamps, video thumbnail artwork (`external-assets`), `Watch Video` / `View Channel` buttons, and browsing status.
+- **Two Authorization Methods Built Into Settings**:
+  - **Discord QR Code Login (Remote Auth v2)**: Ephemeral 2048-bit RSA-OAEP handshake right on your TV — scan with the Discord mobile app and approve.
+  - **Discord Authorization Token Login**: Paste/enter your token directly with a masked input, show/hide toggle, and instant validation.
+
+### 🛡️ Ad-Free YouTube & TV Enhancements
+
+- **Ad Blocking & SponsorBlock**: Strips home/search/video ads and skips sponsor, intro, outro, interaction, self-promo, music off-topic, and preview segments (`sponsor.ajay.app`).
+- **TV Controls & Quality**: Force max resolution playback, upgrade thumbnails, remove Shorts, remove end screens, hide YouTube logo, bypass account picker, on-screen clock, and **Audio-Only Mode** (`[BLUE]` button).
+
+---
+
+## 📋 Requirements
+
+### TV Requirements
+
+- **LG Smart TV running webOS** (Developer Mode enabled **or** rooted with [webOS Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel)).
+- **Uninstall the official YouTube app** on your TV before installing Snowtube (Snowtube uses app ID `youtube.leanback.v4`).
+- **Optional (for Discord RPC)**: A Discord account (authorize via QR scan or token inside Snowtube settings).
+
+### Build Requirements (if building from source / CLI deployment)
+
+- **Node.js** `>= 22`
+- **pnpm** (`10.x` or later via `corepack enable`)
+- **Git**
+
+---
+
+## 📦 Installation Guide
+
+### Method 1: Quick Install (Prebuilt `.ipk` — No CLI Needed)
+
+1. Download the latest `youtube.leanback.v4_*_all.ipk` from the [**Releases**](https://github.com/ChroloxPC/Snowtube-webOS/releases) page.
+2. Uninstall the official YouTube app from your LG TV.
+3. Install [**webOS Dev Manager**](https://github.com/webosbrew/dev-manager-desktop) on Windows, macOS, or Linux.
+4. Connect to your TV (Developer Mode or Rooted SSH) and click **Install** → select the downloaded `.ipk`.
+
+---
+
+### Method 2: Windows (`CMD` — Command Prompt)
+
+1. **Install prerequisites** (run in `cmd`):
+   ```bat
+   winget install OpenJS.NodeJS.LTS
+   winget install Git.Git
+   ```
+   Open a **new** Command Prompt window, then enable `pnpm`:
+   ```bat
+   corepack enable
+   corepack prepare pnpm@latest --activate
+   ```
+2. **Clone, install dependencies, and build the `.ipk`**:
+   ```bat
+   git clone https://github.com/ChroloxPC/Snowtube-webOS.git
+   cd Snowtube-webOS
+   pnpm install
+   pnpm run build
+   pnpm run package
+   ```
+3. **Register your LG TV** (Developer Mode app open on TV, Key Server enabled):
+
+   ```bat
+   pnpm exec ares-setup-device
+   ```
+
+   - Select **add** → enter your TV IP, keep defaults, and enter the 6-character passphrase shown on the TV.
+   - Verify with:
+
+   ```bat
+   pnpm exec ares-setup-device --list
+   ```
+
+4. **Install and launch Snowtube on the TV**:
+   ```bat
+   pnpm run deploy
+   pnpm run launch
+   ```
+
+---
+
+### Method 3: Linux (`Bash / Zsh`)
+
+1. **Install Node.js >= 22, pnpm, and Git**:
+   - **Ubuntu / Debian**:
+     ```sh
+     curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+     sudo apt-get install -y nodejs git
+     sudo corepack enable
+     ```
+   - **Arch Linux**:
+     ```sh
+     sudo pacman -S nodejs pnpm git
+     ```
+2. **Clone, build, and package the `.ipk`**:
+   ```sh
+   git clone https://github.com/ChroloxPC/Snowtube-webOS.git
+   cd Snowtube-webOS
+   pnpm install
+   pnpm run build
+   pnpm run package
+   ```
+3. **Connect your TV and deploy**:
+   ```sh
+   pnpm exec ares-setup-device
+   pnpm run deploy
+   pnpm run launch
+   ```
+
+---
+
+### Method 4: macOS (`Terminal`)
+
+1. **Install prerequisites with Homebrew**:
+   ```sh
+   brew install node@22 pnpm git
+   ```
+2. **Clone, build, and package the `.ipk`**:
+   ```sh
+   git clone https://github.com/ChroloxPC/Snowtube-webOS.git
+   cd Snowtube-webOS
+   pnpm install
+   pnpm run build
+   pnpm run package
+   ```
+3. **Connect your TV and deploy**:
+   ```sh
+   pnpm exec ares-setup-device
+   pnpm run deploy
+   pnpm run launch
+   ```
+
+---
+
+### Method 5: Android (`Termux`)
+
+1. **Install packages in Termux**:
+   ```sh
+   pkg update && pkg upgrade -y
+   pkg install -y nodejs-lts pnpm git
+   ```
+   _(Optional, only needed if you want to regenerate PNG icons from `art/_.svg`via`tools/render-assets.sh`: `pkg install -y librsvg python python-pillow`)\*
+2. **Clone, build, and package the `.ipk`**:
+   ```sh
+   git clone https://github.com/ChroloxPC/Snowtube-webOS.git
+   cd Snowtube-webOS
+   pnpm install
+   pnpm run build
+   pnpm run package
+   ```
+3. **Connect your LG TV on the same Wi-Fi and deploy**:
+   ```sh
+   pnpm exec ares-setup-device
+   pnpm run deploy
+   pnpm run launch
+   ```
+
+---
+
+### Rooted TV SSH Setup (Optional — All Platforms)
+
+If your TV is rooted via **webOS Homebrew Channel** (instead of using LG Developer Mode):
+
+1. Enable SSH in the Homebrew Channel app on your TV.
+2. Generate an SSH key (`ssh-keygen -t ed25519` or `ssh-keygen -t rsa`) and append the `.pub` key to `/home/root/.ssh/authorized_keys` on the TV.
+3. Add the TV to `ares-setup-device` (on Windows CMD, Linux, macOS, or Termux):
+   ```sh
+   pnpm exec ares-setup-device -a webos \
+     -i "username=root" \
+     -i "privatekey=id_ed25519" \
+     -i "host=TV_IP" \
+     -i "port=22"
+   ```
+4. Deploy and launch:
+   ```sh
+   pnpm run deploy && pnpm run launch
+   ```
+
+---
+
+## 🎮 Setting Up PreMiD YouTube Discord RPC
+
+1. Open **Snowtube ❄️** on your LG TV.
+2. Press the 🟩 **Green** button on your LG remote to open **❄️ Snowtube Settings**.
+3. Navigate to the **Discord RPC (PreMiD)** tab.
+4. Choose your authorization method:
+   - **Sign in with Discord QR Code**: Displays a live scannable QR code on your TV. Scan it with the Discord mobile app (**Settings → Scan QR Code**) and approve login.
+   - **Token Login**: Paste your Discord authorization token into the masked token field and select **Connect Token**.
+5. Customize what appears on Discord:
+   - Toggle **Enable PreMiD YouTube Discord Rich Presence**
+   - Toggle **Show video thumbnail as Discord large image**
+   - Toggle **Show Watch Video & View Channel buttons**
+   - Toggle **Show video playback progress timestamps**
+   - Toggle **Show browsing status when not watching a video**
 
 > [!NOTE]
-> Press the 🟩 **Green** button on your remote to access the configuration screen.
+> Standalone Discord Gateway presence uses your Discord user session directly from the TV because LG webOS has no local Discord desktop client. Use at your own discretion regarding Discord account policies.
 
 ---
 
-## Requirements
+## 🕹️ Remote Control Shortcuts
 
-- Uninstall the official YouTube app before installing this one.
-
----
-
-## Installation
-
-You can install the app using one of the following methods:
-
-- **[webOS Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel):**
-  App is available in the official webOS Brew repository.
-- **[Device Manager](https://github.com/webosbrew/dev-manager-desktop):**
-  Use a pre-built `.ipk` file from the [Releases](https://github.com/webosbrew/youtube-webos/releases) page.
-- **Command Line (webOS CLI):** Configure the tools [below](#development-setup)
+| Remote Key              | Action                                               |
+| :---------------------- | :--------------------------------------------------- |
+| 🟩 **Green**            | Open / Close **❄️ Snowtube Settings**                |
+| 🟦 **Blue**             | Toggle **Audio-Only Mode**                           |
+| ◀️🔼▶️🔽 **D-Pad / OK** | Navigate settings tabs, toggles, QR & token controls |
+| ↩️ **Back**             | Close settings / cancel QR login                     |
 
 ---
 
-## Autostart
+## 🔄 Autostart & Debugging
 
-To enable autostart, run the following command needs to be executed on the TV via **SSH** or **Telnet**:
+### Enable Autostart (Rooted TV via SSH / Telnet)
 
 ```sh
 luna-send-pub -n 1 'luna://com.webos.service.eim/addDevice' '{"appId":"youtube.leanback.v4","pigImage":"","mvpdIcon":""}'
 ```
 
-This allows the app to show up as an input source and launch automatically if it was the last used app. It will remain active in the background for faster startup (minor increase in idle memory usage).
-
-To disable autostart:
+Disable autostart:
 
 ```sh
 luna-send-pub -n 1 'luna://com.webos.service.eim/deleteDevice' '{"appId":"youtube.leanback.v4"}'
 ```
 
----
-
-## Development Setup
-
-### Pre-requisites
-
-- The latest **Node.js** LTS release. Refer to `devEngines` in [`package.json`](package.json) for the minimum version.
-- **pnpm**. If you already have `Node.js`, you can have it automatically setup by running `corepack enable`.
-- **git**
-
-### Setup
-
-1. Clone the repository.
-
-   ```sh
-   git clone https://github.com/webosbrew/youtube-webos.git
-   cd youtube-webos
-   ```
-
-2. Install dependencies.
-
-   ```sh
-   pnpm install
-   ```
-
-### Building an IPK
-
-```sh
-pnpm run build:dev
-pnpm run package
-```
-
-The `.ipk` file will be generated in the project root directory. You can stop here if you're fine with installing the IPK via [the webOS Dev Manager app](https://github.com/webosbrew/dev-manager-desktop). Alternatively, continue below if you want to make it so you can install the IPK on your TV with one command.
-
-### On the TV
-
-> [!IMPORTANT]
-> If your TV is rooted, follow [the alternative setup section](#alternate-setup-rooted-tv) instead and then skip to [installing to the TV](#installing-to-the-tv)
-
-1. Create an [LG Developer account](https://webostv.developer.lge.com/login)
-2. Install the [**Developer Mode** app](https://in.lgappstv.com/main/tvapp/detail?appId=232503) from the LG Content Store
-3. Navigate to the app, Log-in in with LG Developer Credentials and enable:
-   - Developer Mode
-   - Key Server
-
-### Add the TV to the CLI
-
-```sh
-pnpm exec ares-setup-device
-```
-
-Follow the prompts:
-
-1. Add device
-2. Enter IP from the Developer Mode app
-3. Use default values unless needed
-4. Enter 6-digit passphrase shown on the TV screen
-
-Verify:
-
-```sh
-pnpm exec ares-setup-device --list
-```
-
-Sample output:
-
-```log
-name            deviceinfo                     connection  profile    passphrase
---------------  -----------------------------  ----------  -------    ----------
-mytv (default)  prisoner@192.168.137.102:9922  ssh         tv         EF32E8
-```
-
----
-
-## Installing to the TV
-
-```sh
-pnpm run deploy # Installs to the default device selected via `ares-setup-device`.
-```
-
-## Debugging
-
-webOS supports the standard Chrome Devtools Protocol which allows you to inspect the app.
-
-```sh
-ares-inspect -d <device_name> --app youtube.leanback.v4
-```
-
-Or if you've set your TV as the default device:
+### Chrome DevTools Inspection
 
 ```sh
 pnpm run inspect
@@ -168,40 +282,21 @@ pnpm run inspect
 
 ---
 
-## Alternate Setup (Rooted TV)
+## 🧪 Development Scripts
 
-1. Enable SSH via Homebrew Channel
-2. Generate SSH key:
-
-   ```sh
-   ssh-keygen -t rsa
-   ```
-
-3. Copy `id_rsa` to `~/.ssh` (Windows: `%USERPROFILE%\.ssh`)
-4. Append `id_rsa.pub` to `/home/root/.ssh/authorized_keys` on the TV
-5. Set up device:
-
-   ```sh
-   ares-setup-device -a webos \
-     -i "username=root" \
-     -i "privatekey=id_rsa" \
-     -i "passphrase=SSH_KEY_PASSPHRASE" \
-     -i "host=TV_IP" \
-     -i "port=22"
-   ```
+| Command                    | Description                                                  |
+| :------------------------- | :----------------------------------------------------------- |
+| `pnpm run build`           | Production Webpack bundle (`dist/`)                          |
+| `pnpm run build:dev`       | Development bundle with inline source maps                   |
+| `pnpm run package`         | Package `dist/` into `youtube.leanback.v4_<version>_all.ipk` |
+| `pnpm run lint:all`        | Run `eslint`, `tsc -b`, and `prettier --check`               |
+| `pnpm run test:compat`     | Verify ES5 browser compatibility via `es-check`              |
+| `./tools/render-assets.sh` | Regenerate launcher PNGs from `art/*.svg`                    |
 
 ---
 
-## Quick Commands
+## 🙏 Credits & License
 
-### Build, Install, and Launch
-
-```sh
-pnpm run build:dev && pnpm run package && pnpm run deploy && pnpm run launch
-```
-
-To launch a specific video directly:
-
-```sh
-pnpm run launch -- -p '{"contentTarget":"v=F8PGWLvn1mQ"}'
-```
+- Built on [**webosbrew/youtube-webos**](https://github.com/webosbrew/youtube-webos) (`GPL-3.0-only`).
+- Discord Rich Presence schema & YouTube application assets compatible with [**PreMiD**](https://github.com/PreMiD/PreMiD).
+- Licensed under the **GNU General Public License v3.0** — see [LICENSE](./LICENSE).

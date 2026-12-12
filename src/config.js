@@ -76,6 +76,69 @@ const configOptions = new Map([
       default: false,
       desc: 'Bypass initial account selection on startup'
     }
+  ],
+  [
+    'enableChristmasTheme',
+    {
+      default: true,
+      desc: 'Enable Winter Christmas theme & opening animation'
+    }
+  ],
+  [
+    'enableChristmasSnow',
+    {
+      default: true,
+      desc: 'Enable falling snowfall animation'
+    }
+  ],
+  [
+    'enableChristmasLights',
+    {
+      default: true,
+      desc: 'Enable twinkling holiday lights garland'
+    }
+  ],
+  [
+    'hideChristmasDuringPlayback',
+    {
+      default: true,
+      desc: 'Hide snow & lights during fullscreen video playback'
+    }
+  ],
+  [
+    'enableDiscordRpc',
+    {
+      default: true,
+      desc: 'Enable PreMiD YouTube Discord Rich Presence'
+    }
+  ],
+  [
+    'discordRpcThumbnail',
+    {
+      default: true,
+      desc: 'Show video thumbnail as Discord large image'
+    }
+  ],
+  [
+    'discordRpcButtons',
+    {
+      default: true,
+      desc: 'Show Watch Video & View Channel buttons'
+    }
+  ],
+  [
+    'discordRpcTimestamps',
+    {
+      default: true,
+      desc: 'Show video playback progress timestamps'
+    }
+  ],
+  [
+    'discordRpcBrowsing',
+    {
+      default: true,
+      desc: 'Show browsing status when not watching a video'
+    }
   ]
 ]);
 

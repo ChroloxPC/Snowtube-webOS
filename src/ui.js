@@ -6,6 +6,16 @@ import {
   configWrite,
   configGetDesc
 } from './config.js';
+import {
+  loginWithDiscordToken,
+  signOutDiscord,
+  startQrRemoteAuthFlow
+} from './discord-auth';
+import {
+  discordRpcEvents,
+  getDiscordRpcStatus,
+  reconnectDiscordRpc
+} from './discord-rpc';
 import './ui.css';
 import { requireElement } from './player_api/helpers';
 
@@ -65,6 +75,131 @@ function createConfigCheckbox(key) {
   return elmLabel;
 }
 
+function createDiscordRpcSection() {
+  const wrap = document.createElement('div');
+
+  const statusCard = document.createElement('div');
+  statusCard.className = 'snowtube-rpc-card';
+
+  const statusRow = document.createElement('div');
+  statusRow.className = 'snowtube-rpc-status-row';
+
+  const dot = document.createElement('span');
+  dot.className = 'snowtube-rpc-dot';
+
+  const statusText = document.createElement('span');
+  statusRow.appendChild(dot);
+  statusRow.appendChild(statusText);
+
+  const activityLine = document.createElement('div');
+  activityLine.className = 'snowtube-rpc-activity';
+
+  statusCard.appendChild(statusRow);
+  statusCard.appendChild(activityLine);
+  wrap.appendChild(statusCard);
+
+  const applyStatus = (status) => {
+    dot.className = `snowtube-rpc-dot state-${status.state}`;
+    statusText.textContent = status.message;
+    activityLine.textContent = `PreMiD YouTube Activity: ${status.activitySummary}`;
+  };
+  applyStatus(getDiscordRpcStatus());
+  discordRpcEvents.addEventListener('statusChange', (evt) => {
+    applyStatus(evt.detail);
+  });
+
+  const actions = document.createElement('div');
+  actions.className = 'snowtube-rpc-actions';
+
+  const qrBtn = document.createElement('button');
+  qrBtn.type = 'button';
+  qrBtn.className = 'snowtube-ui-btn is-primary';
+  qrBtn.textContent = 'Sign in with Discord QR Code';
+  qrBtn.addEventListener('click', () => {
+    startQrRemoteAuthFlow();
+  });
+
+  const reconnectBtn = document.createElement('button');
+  reconnectBtn.type = 'button';
+  reconnectBtn.className = 'snowtube-ui-btn';
+  reconnectBtn.textContent = 'Reconnect RPC';
+  reconnectBtn.addEventListener('click', () => {
+    reconnectDiscordRpc();
+    feedback.textContent = 'Reconnecting to Discord Gateway…';
+  });
+
+  const signOutBtn = document.createElement('button');
+  signOutBtn.type = 'button';
+  signOutBtn.className = 'snowtube-ui-btn is-danger';
+  signOutBtn.textContent = 'Sign Out';
+  signOutBtn.addEventListener('click', () => {
+    signOutDiscord();
+    feedback.textContent = 'Signed out of Discord.';
+  });
+
+  actions.appendChild(qrBtn);
+  actions.appendChild(reconnectBtn);
+  actions.appendChild(signOutBtn);
+  wrap.appendChild(actions);
+
+  const tokenRow = document.createElement('div');
+  tokenRow.className = 'snowtube-token-row';
+
+  const tokenInput = document.createElement('input');
+  tokenInput.type = 'password';
+  tokenInput.className = 'snowtube-token-input';
+  tokenInput.placeholder = 'Or paste Discord Authorization Token…';
+
+  const toggleMaskBtn = document.createElement('button');
+  toggleMaskBtn.type = 'button';
+  toggleMaskBtn.className = 'snowtube-ui-btn';
+  toggleMaskBtn.textContent = 'Show';
+  toggleMaskBtn.addEventListener('click', () => {
+    const isHidden = tokenInput.type === 'password';
+    tokenInput.type = isHidden ? 'text' : 'password';
+    toggleMaskBtn.textContent = isHidden ? 'Hide' : 'Show';
+  });
+
+  const connectTokenBtn = document.createElement('button');
+  connectTokenBtn.type = 'button';
+  connectTokenBtn.className = 'snowtube-ui-btn is-primary';
+  connectTokenBtn.textContent = 'Connect Token';
+
+  const feedback = document.createElement('div');
+  feedback.className = 'snowtube-rpc-feedback';
+
+  connectTokenBtn.addEventListener('click', async () => {
+    const raw = tokenInput.value.trim();
+    if (!raw) {
+      feedback.textContent = 'Enter a Discord authorization token first.';
+      return;
+    }
+    feedback.textContent = 'Verifying token with Discord…';
+    try {
+      const auth = await loginWithDiscordToken(raw);
+      tokenInput.value = '';
+      feedback.textContent = `Authorized as @${auth.user?.username ?? 'Discord User'}!`;
+    } catch (err) {
+      feedback.textContent =
+        err instanceof Error ? err.message : 'Token authorization failed.';
+    }
+  });
+
+  tokenRow.appendChild(tokenInput);
+  tokenRow.appendChild(toggleMaskBtn);
+  tokenRow.appendChild(connectTokenBtn);
+  wrap.appendChild(tokenRow);
+  wrap.appendChild(feedback);
+
+  wrap.appendChild(createConfigCheckbox('enableDiscordRpc'));
+  wrap.appendChild(createConfigCheckbox('discordRpcThumbnail'));
+  wrap.appendChild(createConfigCheckbox('discordRpcButtons'));
+  wrap.appendChild(createConfigCheckbox('discordRpcTimestamps'));
+  wrap.appendChild(createConfigCheckbox('discordRpcBrowsing'));
+
+  return wrap;
+}
+
 function createOptionsPanel() {
   const elmContainer = document.createElement('div');
 
@@ -92,24 +227,32 @@ function createOptionsPanel() {
         return;
       }
 
+      const activeTag = document.activeElement?.tagName;
+      const isTextInput =
+        activeTag === 'INPUT' &&
+        (document.activeElement.type === 'text' ||
+          document.activeElement.type === 'password');
+
       if (evt.keyCode in ARROW_KEY_CODE) {
+        if (
+          isTextInput &&
+          (ARROW_KEY_CODE[evt.keyCode] === 'left' ||
+            ARROW_KEY_CODE[evt.keyCode] === 'right')
+        ) {
+          return;
+        }
         navigate(ARROW_KEY_CODE[evt.keyCode]);
       } else if (evt.keyCode === 13) {
         // "OK" button
-
-        /**
-         * The YouTube app generates these "OK" events from clicks (including
-         * with the Magic Remote), and we don't want to send a duplicate click
-         * event for those. Youtube uses the `Event` class instead of
-         * `KeyboardEvent` so we check for that.
-         * See issue #143 and #200 for context.
-         */
-        if (evt instanceof KeyboardEvent) {
+        if (evt instanceof KeyboardEvent && !isTextInput) {
           document.activeElement.click();
         }
-      } else if (evt.keyCode === 27) {
+        if (isTextInput) return;
+      } else if (evt.keyCode === 27 || evt.keyCode === 461) {
         // Back button
         showOptionsPanel(false);
+      } else if (isTextInput) {
+        return;
       }
 
       evt.preventDefault();
@@ -118,22 +261,90 @@ function createOptionsPanel() {
     true
   );
 
+  const header = document.createElement('div');
+  header.className = 'snowtube-ui-header';
+
+  const headingWrap = document.createElement('div');
+  headingWrap.className = 'snowtube-ui-heading';
+
   const elmHeading = document.createElement('h1');
-  elmHeading.textContent = 'webOS YouTube Extended';
-  elmContainer.appendChild(elmHeading);
+  elmHeading.textContent = '❄️ Snowtube Settings';
 
-  elmContainer.appendChild(createConfigCheckbox('enableAdBlock'));
-  elmContainer.appendChild(createConfigCheckbox('upgradeThumbnails'));
-  elmContainer.appendChild(createConfigCheckbox('hideLogo'));
-  elmContainer.appendChild(createConfigCheckbox('showWatch'));
-  elmContainer.appendChild(createConfigCheckbox('removeShorts'));
-  elmContainer.appendChild(createConfigCheckbox('forceHighResVideo'));
-  elmContainer.appendChild(createConfigCheckbox('removeEndscreen'));
-  elmContainer.appendChild(createConfigCheckbox('autoAccountSelect'));
-  elmContainer.appendChild(createConfigCheckbox('enableSponsorBlock'));
+  const subtitle = document.createElement('div');
+  subtitle.className = 'snowtube-ui-subtitle';
+  subtitle.textContent = 'Winter Edition • PreMiD RPC';
 
+  headingWrap.appendChild(elmHeading);
+  headingWrap.appendChild(subtitle);
+
+  const ornament = document.createElement('div');
+  ornament.className = 'snowtube-ui-ornament';
+  ornament.innerHTML =
+    '<span class="snowtube-ui-ornament-string"></span>' +
+    '<span class="snowtube-ui-ornament-ball">' +
+    '<svg viewBox="-60 -60 120 120" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round">' +
+    '<line x1="0" y1="-42" x2="0" y2="42"/>' +
+    '<line x1="-36" y1="-21" x2="36" y2="21"/>' +
+    '<line x1="-36" y1="21" x2="36" y2="-21"/>' +
+    '</svg></span>';
+
+  header.appendChild(headingWrap);
+  header.appendChild(ornament);
+  elmContainer.appendChild(header);
+
+  const tabBar = document.createElement('div');
+  tabBar.className = 'snowtube-ui-tabs';
+
+  const bodyWrap = document.createElement('div');
+  bodyWrap.className = 'snowtube-ui-body';
+
+  const tabDefs = [
+    { id: 'general', label: 'General' },
+    { id: 'sponsorblock', label: 'SponsorBlock' },
+    { id: 'christmas', label: 'Winter Theme' },
+    { id: 'discord', label: 'Discord RPC (PreMiD)' }
+  ];
+
+  const panels = new Map();
+  const tabButtons = new Map();
+
+  const activateTab = (tabId) => {
+    for (const [id, btn] of tabButtons) {
+      btn.classList.toggle('is-active', id === tabId);
+    }
+    for (const [id, panel] of panels) {
+      panel.classList.toggle('is-active', id === tabId);
+    }
+  };
+
+  for (const def of tabDefs) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'snowtube-ui-tab';
+    btn.textContent = def.label;
+    btn.addEventListener('click', () => activateTab(def.id));
+    tabBar.appendChild(btn);
+    tabButtons.set(def.id, btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'snowtube-ui-panel';
+    bodyWrap.appendChild(panel);
+    panels.set(def.id, panel);
+  }
+
+  const generalPanel = panels.get('general');
+  generalPanel.appendChild(createConfigCheckbox('enableAdBlock'));
+  generalPanel.appendChild(createConfigCheckbox('upgradeThumbnails'));
+  generalPanel.appendChild(createConfigCheckbox('hideLogo'));
+  generalPanel.appendChild(createConfigCheckbox('showWatch'));
+  generalPanel.appendChild(createConfigCheckbox('removeShorts'));
+  generalPanel.appendChild(createConfigCheckbox('forceHighResVideo'));
+  generalPanel.appendChild(createConfigCheckbox('removeEndscreen'));
+  generalPanel.appendChild(createConfigCheckbox('autoAccountSelect'));
+
+  const sponsorPanel = panels.get('sponsorblock');
+  sponsorPanel.appendChild(createConfigCheckbox('enableSponsorBlock'));
   const elmBlock = document.createElement('blockquote');
-
   elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockSponsor'));
   elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockIntro'));
   elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockOutro'));
@@ -141,18 +352,32 @@ function createOptionsPanel() {
   elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockSelfPromo'));
   elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockMusicOfftopic'));
   elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockPreview'));
-
-  elmContainer.appendChild(elmBlock);
-
+  sponsorPanel.appendChild(elmBlock);
   const elmSponsorLink = document.createElement('small');
   elmSponsorLink.className = 'ytaf-ui-sponsor';
   elmSponsorLink.textContent =
     'Sponsor segments skipping - https://sponsor.ajay.app';
-  elmContainer.appendChild(elmSponsorLink);
+  sponsorPanel.appendChild(elmSponsorLink);
+
+  const christmasPanel = panels.get('christmas');
+  christmasPanel.appendChild(createConfigCheckbox('enableChristmasTheme'));
+  christmasPanel.appendChild(createConfigCheckbox('enableChristmasSnow'));
+  christmasPanel.appendChild(createConfigCheckbox('enableChristmasLights'));
+  christmasPanel.appendChild(
+    createConfigCheckbox('hideChristmasDuringPlayback')
+  );
+
+  const discordPanel = panels.get('discord');
+  discordPanel.appendChild(createDiscordRpcSection());
+
+  activateTab('general');
+
+  elmContainer.appendChild(tabBar);
+  elmContainer.appendChild(bodyWrap);
 
   const version = document.createElement('div');
   version.className = 'ytaf-ui-version';
-  version.textContent = `v${__YTAF_VERSION__}`;
+  version.textContent = `Snowtube v${__YTAF_VERSION__}`;
 
   elmContainer.appendChild(version);
 
@@ -173,8 +398,13 @@ function showOptionsPanel(visible) {
 
   if (visible && !optionsPanelVisible) {
     console.debug('Showing and focusing options panel!');
-    optionsPanel.style.display = 'block';
-    optionsPanel.focus();
+    optionsPanel.style.display = 'flex';
+    const firstTab = optionsPanel.querySelector('.snowtube-ui-tab');
+    if (firstTab instanceof HTMLElement) {
+      firstTab.focus();
+    } else {
+      optionsPanel.focus();
+    }
     optionsPanelVisible = true;
   } else if (!visible && optionsPanelVisible) {
     console.debug('Hiding options panel!');
@@ -377,9 +607,5 @@ applyUIFixes();
 initHideLogo();
 
 setTimeout(() => {
-  showNotification(
-    'Press [GREEN] to open YTAF configuration screen',
-    2000,
-    'green'
-  );
+  showNotification('Press [GREEN] to open Snowtube ❄️ settings', 2400, 'green');
 });

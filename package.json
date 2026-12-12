@@ -1,7 +1,7 @@
 {
   "name": "youtube-webos",
-  "version": "0.5.3",
-  "description": "Ad-free YouTube app for webOS",
+  "version": "1.0.0",
+  "description": "Snowtube — Winter Christmas themed ad-free YouTube for LG webOS with standalone PreMiD YouTube Discord Rich Presence",
   "type": "module",
   "main": "index.js",
   "scripts": {
@@ -19,13 +19,14 @@
     "lint:prettier": "prettier --check .",
     "lint:all": "pnpm run \"/^lint:(?!all)/\""
   },
-  "repository": "github:webosbrew/youtube-webos",
+  "repository": "github:ChroloxPC/Snowtube-webOS",
   "license": "GPL-3.0-only",
-  "bugs": "https://github.com/webosbrew/youtube-webos/issues",
-  "homepage": "https://github.com/webosbrew/youtube-webos#readme",
+  "bugs": "https://github.com/ChroloxPC/Snowtube-webOS/issues",
+  "homepage": "https://github.com/ChroloxPC/Snowtube-webOS#readme",
   "dependencies": {
     "@babel/runtime-corejs3": "^7.29.2",
     "core-js-pure": "^3.49.0",
+    "qrcode-generator": "^2.0.4",
     "regenerator-runtime": "^0.14.1",
     "tiny-sha256": "^1.0.2",
     "whatwg-fetch": "^3.6.20"
@@ -53,6 +54,7 @@
     "eslint-plugin-regexp": "^3.1.0",
     "globals": "^17.5.0",
     "husky": "^9.1.7",
+    "jimp": "^2.3.0",
     "jiti": "^2.6.1",
     "lint-staged": "^16.4.0",
     "postcss": "^8.5.9",
@@ -72,7 +74,7 @@
     "runtime": {
       "name": "node",
       "version": ">=22",
-      "onFail": "download"
+      "onFail": "warn"
     },
     "packageManager": {
       "name": "pnpm",
