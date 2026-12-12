@@ -16,7 +16,7 @@ _Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standa
     <img src="https://img.shields.io/github/actions/workflow/status/ChroloxPC/Snowtube-webOS/main.yml?style=for-the-badge&label=Build&logo=githubactions&logoColor=white" alt="Build Status" />
   </a>
   <a href="./LICENSE">
-    <img src="https://img.shields.io/badge/License-GPL--3.0-23A55A?style=for-the-badge" alt="GPL-3.0 License" />
+    <img src="https://img.shields.io/badge/License-MIT-23A55A?style=for-the-badge" alt="MIT License" />
   </a>
   <img src="https://img.shields.io/badge/Platform-LG%20webOS%20TV-0f2747?style=for-the-badge&logo=lg&logoColor=white" alt="LG webOS TV" />
   <img src="https://img.shields.io/badge/Discord%20RPC-PreMiD%20YouTube-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="PreMiD Discord RPC" />
@@ -288,14 +288,13 @@ pnpm run inspect
 
 ## 🧪 Development Scripts
 
-| Command                    | Description                                                  |
-| :------------------------- | :----------------------------------------------------------- |
-| `pnpm run build`           | Production Webpack bundle (`dist/`)                          |
-| `pnpm run build:dev`       | Development bundle with inline source maps                   |
-| `pnpm run package`         | Package `dist/` into `youtube.leanback.v4_<version>_all.ipk` |
-| `pnpm run lint:all`        | Run `eslint`, `tsc -b`, and `prettier --check`               |
-| `pnpm run test:compat`     | Verify ES5 browser compatibility via `es-check`              |
-| `./tools/render-assets.sh` | Regenerate launcher PNGs from `art/*.svg`                    |
+| Command                | Description                                                  |
+| :--------------------- | :----------------------------------------------------------- |
+| `pnpm run build`       | Production Webpack bundle (`dist/`)                          |
+| `pnpm run build:dev`   | Development bundle with inline source maps                   |
+| `pnpm run package`     | Package `dist/` into `youtube.leanback.v4_<version>_all.ipk` |
+| `pnpm run lint:all`    | Run `eslint`, `tsc -b`, and `prettier --check`               |
+| `pnpm run test:compat` | Verify ES5 browser compatibility via `es-check`              |
 
 ---
 
@@ -303,4 +302,4 @@ pnpm run inspect
 
 - Built on [**webosbrew/youtube-webos**](https://github.com/webosbrew/youtube-webos) (`GPL-3.0-only`).
 - Discord Rich Presence schema & YouTube application assets compatible with [**PreMiD**](https://github.com/PreMiD/PreMiD).
-- Licensed under the **GNU General Public License v3.0** — see [LICENSE](./LICENSE).
+- Licensed under the **MIT License** — see [LICENSE](./LICENSE).
