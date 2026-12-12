@@ -1,13 +1,13 @@
 {
   "name": "youtube-webos",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Snowtube — Winter Christmas themed ad-free YouTube for LG webOS with standalone PreMiD YouTube Discord Rich Presence",
   "type": "module",
   "main": "index.js",
   "scripts": {
     "build": "webpack --mode=production",
     "build:dev": "webpack --mode=development",
-    "package": "ares-package -n dist",
+    "package": "ares-package -n dist services/youtube.leanback.v4.service",
     "deploy": "node tools/deploy.js",
     "inspect": "ares-inspect youtube.leanback.v4",
     "launch": "ares-launch youtube.leanback.v4",

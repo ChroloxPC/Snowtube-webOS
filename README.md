@@ -6,7 +6,7 @@
 
 **Winter Christmas Ad-Free YouTube for LG webOS TVs with Standalone PreMiD Discord Rich Presence**
 
-_Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standalone Discord QR & Token RPC_
+_Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standalone Discord QR & Phone Wi-Fi Paste RPC_
 
 <p>
   <a href="https://github.com/ChroloxPC/Snowtube-webOS/releases">
@@ -50,10 +50,10 @@ _Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standa
 ### 🎮 Standalone PreMiD YouTube Discord Rich Presence
 
 - **Runs Natively on TV**: Connects directly from your LG TV to Discord Gateway (`wss://gateway.discord.gg/?v=10`) with **no PC or PreMiD desktop bridge required**.
-- **Authentic PreMiD Integration**: Uses PreMiD's YouTube Discord application (`463097721130188830`) with `Watching YouTube` status, video title & channel name, play/pause/live badges, synced progress timestamps, video thumbnail artwork (`external-assets`), `Watch Video` / `View Channel` buttons, and browsing status.
-- **Two Authorization Methods Built Into Settings**:
-  - **Discord QR Code Login (Remote Auth v2)**: Ephemeral 2048-bit RSA-OAEP handshake right on your TV — scan with the Discord mobile app and approve.
-  - **Discord Authorization Token Login**: Paste/enter your token directly with a masked input, show/hide toggle, and instant validation.
+- **Authentic PreMiD Integration**: Uses PreMiD's YouTube Discord application (`463097721130188830`) with `Watching YouTube` status, video title & channel name, synced progress timestamps, video thumbnail artwork (`external-assets`), Snowtube app icon while browsing, `Watch Video` / `View Channel` buttons, and browsing status.
+- **Two Easy Authorization Methods Built Into Settings (Powered by Bundled webOS Service)**:
+  - **Discord App QR (Remote Auth v2)**: Ephemeral 2048-bit RSA-OAEP handshake over a Desktop session right from your TV — scan with the Discord mobile app and approve.
+  - **Phone Wi-Fi Paste (Local LAN QR)**: Starts a private PIN-protected Wi-Fi page right on your TV (`http://<tv-ip>:<port>/?k=<pin>`) — scan with your regular phone camera and send your Discord token straight to the TV over local Wi-Fi.
 
 ### 🛡️ Ad-Free YouTube & TV Enhancements
 
@@ -68,7 +68,7 @@ _Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standa
 
 - **LG Smart TV running webOS** (Developer Mode enabled **or** rooted with [webOS Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel)).
 - **Uninstall the official YouTube app** on your TV before installing Snowtube (Snowtube uses app ID `youtube.leanback.v4`).
-- **Optional (for Discord RPC)**: A Discord account (authorize via QR scan or token inside Snowtube settings).
+- **Optional (for Discord RPC)**: A Discord account (authorize via QR scan or Phone Wi-Fi Paste inside Snowtube settings).
 
 ### Build Requirements (if building from source / CLI deployment)
 
@@ -234,9 +234,9 @@ If your TV is rooted via **webOS Homebrew Channel** (instead of using LG Develop
 1. Open **Snowtube ❄️** on your LG TV.
 2. Press the 🟩 **Green** button on your LG remote to open **❄️ Snowtube Settings**.
 3. Navigate to the **Discord RPC (PreMiD)** tab.
-4. Choose your authorization method:
-   - **Sign in with Discord QR Code**: Displays a live scannable QR code on your TV. Scan it with the Discord mobile app (**Settings → Scan QR Code**) and approve login.
-   - **Token Login**: Paste your Discord authorization token into the masked token field and select **Connect Token**.
+4. Select **Sign in with QR / Phone Wi-Fi** and choose your preferred method:
+   - **Discord App QR**: Scan the displayed QR inside the Discord mobile app (**Profile → Settings → Scan QR Code**) and approve login.
+   - **Phone Wi-Fi Paste**: Scan the displayed QR with your normal phone camera (or open the LAN URL shown on screen) on the same Wi-Fi, paste your token, and tap **Send to TV**.
 5. Customize what appears on Discord:
    - Toggle **Enable PreMiD YouTube Discord Rich Presence**
    - Toggle **Show video thumbnail as Discord large image**
@@ -251,12 +251,12 @@ If your TV is rooted via **webOS Homebrew Channel** (instead of using LG Develop
 
 ## 🕹️ Remote Control Shortcuts
 
-| Remote Key              | Action                                               |
-| :---------------------- | :--------------------------------------------------- |
-| 🟩 **Green**            | Open / Close **❄️ Snowtube Settings**                |
-| 🟦 **Blue**             | Toggle **Audio-Only Mode**                           |
-| ◀️🔼▶️🔽 **D-Pad / OK** | Navigate settings tabs, toggles, QR & token controls |
-| ↩️ **Back**             | Close settings / cancel QR login                     |
+| Remote Key              | Action                                                         |
+| :---------------------- | :------------------------------------------------------------- |
+| 🟩 **Green**            | Open / Close **❄️ Snowtube Settings**                          |
+| 🟦 **Blue**             | Toggle **Audio-Only Mode**                                     |
+| ◀️🔼▶️🔽 **D-Pad / OK** | Navigate settings tabs, toggles, and QR / Wi-Fi login controls |
+| ↩️ **Back**             | Close settings / cancel QR login                               |
 
 ---
 

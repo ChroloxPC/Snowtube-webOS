@@ -3,9 +3,11 @@ const CONTENT_INTENT_REGEX = /^.+(?=Content)/g;
 export function extractLaunchParams() {
   if (window.launchParams) {
     return JSON.parse(window.launchParams);
-  } else {
-    return {};
   }
+  if (window.PalmSystem?.launchParams) {
+    return JSON.parse(window.PalmSystem.launchParams);
+  }
+  return {};
 }
 
 function getYTURL() {

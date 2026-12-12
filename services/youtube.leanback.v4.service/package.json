@@ -1,0 +1,4 @@
+{
+  "name": "youtube.leanback.v4.service",
+  "main": "service.cjs"
+}

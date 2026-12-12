@@ -15,6 +15,9 @@ import { getPlayerManager, PlayerMode, type PlayerManager } from './player_api';
 import { showNotification } from './ui';
 
 export const PREMID_YOUTUBE_APP_ID = '463097721130188830';
+const YOUTUBE_APP_ASSET_ID = '513734690272968717';
+const SNOWTUBE_APP_ICON_URL =
+  'https://raw.githubusercontent.com/ChroloxPC/Snowtube-webOS/main/assets/icon-512.png';
 const DISCORD_GATEWAY_URL = 'wss://gateway.discord.gg/?v=10&encoding=json';
 const MIN_PRESENCE_INTERVAL_MS = 2500;
 const SEEK_DRIFT_THRESHOLD_MS = 3500;
@@ -238,27 +241,30 @@ async function resolveExternalThumbnail(
   return task;
 }
 
-function detectBrowsingContext(): { details: string; smallImage: string } {
+function resolveAppIconLargeImage(token: string): string {
+  const cachedIcon = externalAssetCache.get(SNOWTUBE_APP_ICON_URL);
+  if (cachedIcon) return cachedIcon;
+  if (cachedIcon === undefined) {
+    void resolveExternalThumbnail(SNOWTUBE_APP_ICON_URL, token).then(
+      (resolved) => {
+        if (resolved) schedulePresenceSync();
+      }
+    );
+  }
+  return YOUTUBE_APP_ASSET_ID;
+}
+
+function detectBrowsingContext(): string {
   const hash = (window.location.hash || '').toLowerCase();
-  if (hash.includes('search')) {
-    return { details: 'Searching YouTube', smallImage: 'search' };
-  }
-  if (hash.includes('subscriptions')) {
-    return { details: 'Viewing Subscriptions', smallImage: 'reading' };
-  }
+  if (hash.includes('search')) return 'Searching YouTube';
+  if (hash.includes('subscriptions')) return 'Viewing Subscriptions';
   if (hash.includes('library') || hash.includes('history')) {
-    return { details: 'Browsing Library', smallImage: 'reading' };
+    return 'Browsing Library';
   }
-  if (hash.includes('gaming')) {
-    return { details: 'Browsing YouTube Gaming', smallImage: 'reading' };
-  }
-  if (hash.includes('music')) {
-    return { details: 'Browsing YouTube Music', smallImage: 'reading' };
-  }
-  if (hash.includes('settings')) {
-    return { details: 'Configuring YouTube', smallImage: 'reading' };
-  }
-  return { details: 'Browsing YouTube', smallImage: 'reading' };
+  if (hash.includes('gaming')) return 'Browsing YouTube Gaming';
+  if (hash.includes('music')) return 'Browsing YouTube Music';
+  if (hash.includes('settings')) return 'Configuring YouTube';
+  return 'Browsing YouTube';
 }
 
 function isWatchViewOpen(): boolean {
@@ -303,19 +309,16 @@ async function buildPreMiDYouTubeActivity(
     if (!configRead('discordRpcBrowsing')) {
       return null;
     }
-    const ctx = detectBrowsingContext();
     return {
       name: 'YouTube',
       type: 3,
       application_id: PREMID_YOUTUBE_APP_ID,
-      details: ctx.details,
+      details: detectBrowsingContext(),
       state: 'Snowtube ❄️ • webOS TV',
       timestamps: { start: browsingStartMs },
       assets: {
-        large_image: 'yt_lg',
-        large_text: 'Snowtube ❄️',
-        small_image: ctx.smallImage,
-        small_text: 'Browsing'
+        large_image: resolveAppIconLargeImage(token),
+        large_text: 'Snowtube ❄️'
       }
     };
   }
@@ -373,7 +376,7 @@ async function buildPreMiDYouTubeActivity(
     }
   }
 
-  let largeImage = 'yt_lg';
+  let largeImage = resolveAppIconLargeImage(token);
   if (configRead('discordRpcThumbnail')) {
     const thumbUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
     const cachedThumb = externalAssetCache.get(thumbUrl);
@@ -386,13 +389,6 @@ async function buildPreMiDYouTubeActivity(
     }
   }
 
-  let smallImage = isPaused ? 'pause' : 'play';
-  let smallText = isPaused ? 'Paused' : 'Playing';
-  if (isLive) {
-    smallImage = 'live';
-    smallText = isPaused ? 'Paused (Live)' : 'Live';
-  }
-
   const activity: DiscordActivityPayload = {
     name: 'YouTube',
     type: 3,
@@ -401,9 +397,7 @@ async function buildPreMiDYouTubeActivity(
     state: author || 'YouTube',
     assets: {
       large_image: largeImage,
-      large_text: title || 'YouTube on Snowtube ❄️',
-      small_image: smallImage,
-      small_text: smallText
+      large_text: title || 'YouTube on Snowtube ❄️'
     }
   };
 

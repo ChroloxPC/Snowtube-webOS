@@ -1,0 +1,9 @@
+{
+  "id": "youtube.leanback.v4.service",
+  "description": "Snowtube Discord Authentication Service",
+  "services": [
+    {
+      "name": "youtube.leanback.v4.service"
+    }
+  ]
+}
