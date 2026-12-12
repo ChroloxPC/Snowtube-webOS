@@ -187,16 +187,21 @@
   transition: opacity 0.45s ease;
 }
 
-/* Hide decorations cleanly during fullscreen video playback */
+/* Hide decorations cleanly during fullscreen video playback or when settings are open */
 body.snowtube-playing-fullscreen.snowtube-hide-in-playback
-  .snowtube-xmas-ambient {
+  .snowtube-xmas-ambient,
+body.snowtube-settings-open .snowtube-xmas-ambient {
   opacity: 0;
 }
 
 body.snowtube-playing-fullscreen.snowtube-hide-in-playback
+  .snowtube-xmas-ambient,
+body.snowtube-playing-fullscreen.snowtube-hide-in-playback
   .snowtube-xmas-ambient
-  * {
-  animation-play-state: paused;
+  *,
+body.snowtube-settings-open .snowtube-xmas-ambient,
+body.snowtube-settings-open .snowtube-xmas-ambient * {
+  animation-play-state: paused !important;
 }
 
 /* Subtle festive accent on YouTube progress bar & clock when theme active */
@@ -256,7 +261,8 @@ body.snowtube-xmas-active .webOs-watch {
    ==================================================================== */
 
 .snowtube-xmas-ambient {
-  transition: opacity 0.45s ease;
+  contain: layout style paint;
+  transition: opacity 0.25s ease;
 }
 
 /* Animated aurora sky */
@@ -372,12 +378,10 @@ body.snowtube-xmas-active .webOs-watch {
   background: linear-gradient(
     90deg,
     transparent 20%,
-    rgba(255, 255, 255, 0.16) 45%,
-    rgba(255, 236, 180, 0.14) 55%,
+    rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 236, 180, 0.12) 55%,
     transparent 80%
   );
-  background-size: 220% 100%;
-  animation: snowtubeDriftShimmer 7s ease-in-out infinite;
 }
 
 /* Occasional shooting star */
@@ -493,15 +497,6 @@ body.snowtube-xmas-active .webOs-watch {
   100% {
     opacity: 0.95;
     transform: scale(1.25);
-  }
-}
-
-@keyframes snowtubeDriftShimmer {
-  0% {
-    background-position: 120% 0;
-  }
-  100% {
-    background-position: -120% 0;
   }
 }
 

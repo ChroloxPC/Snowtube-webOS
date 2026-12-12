@@ -1,5 +1,4 @@
-/*global navigate, __YTAF_VERSION__*/
-import './spatial-navigation-polyfill.js';
+/*global __YTAF_VERSION__*/
 import {
   configAddChangeListener,
   configRead,
@@ -19,9 +18,6 @@ import {
 import './ui.css';
 import { requireElement } from './player_api/helpers';
 import { createSnowflakeSvg } from './svg-dom';
-
-// We handle key events ourselves.
-window.__spatialNavigation__.keyMode = 'NONE';
 
 const ARROW_KEY_CODE = { 37: 'left', 38: 'up', 39: 'right', 40: 'down' };
 
@@ -201,6 +197,82 @@ function createDiscordRpcSection() {
   return wrap;
 }
 
+function navigateOptionsPanel(panelRoot, dir) {
+  const activePanel = panelRoot.querySelector('.snowtube-ui-panel.is-active');
+  const candidates = [
+    ...panelRoot.querySelectorAll('.snowtube-ui-tab'),
+    ...(activePanel ? activePanel.querySelectorAll('button, input') : [])
+  ].filter((el) => el instanceof HTMLElement && !el.disabled);
+
+  if (candidates.length === 0) return;
+
+  const current =
+    document.activeElement instanceof HTMLElement &&
+    candidates.includes(document.activeElement)
+      ? document.activeElement
+      : candidates[0];
+
+  if (!candidates.includes(document.activeElement)) {
+    current.focus();
+    return;
+  }
+
+  const curRect = current.getBoundingClientRect();
+  const curCx = curRect.left + curRect.width / 2;
+  const curCy = curRect.top + curRect.height / 2;
+
+  let best = null;
+  let bestScore = Infinity;
+
+  for (const el of candidates) {
+    if (el === current) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue;
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const dx = cx - curCx;
+    const dy = cy - curCy;
+
+    let valid = false;
+    let primary = 0;
+    let secondary = 0;
+
+    if (dir === 'left' && dx < -4 && Math.abs(dy) < 40) {
+      valid = true;
+      primary = -dx;
+      secondary = Math.abs(dy);
+    } else if (dir === 'right' && dx > 4 && Math.abs(dy) < 40) {
+      valid = true;
+      primary = dx;
+      secondary = Math.abs(dy);
+    } else if (dir === 'up' && dy < -4) {
+      valid = true;
+      primary = -dy;
+      secondary = Math.abs(dx);
+    } else if (dir === 'down' && dy > 4) {
+      valid = true;
+      primary = dy;
+      secondary = Math.abs(dx);
+    }
+
+    if (!valid) continue;
+    const score = primary + secondary * 2.5;
+    if (score < bestScore) {
+      bestScore = score;
+      best = el;
+    }
+  }
+
+  if (best) {
+    best.focus();
+    if (best.classList.contains('snowtube-ui-tab')) {
+      best.click();
+    } else {
+      best.scrollIntoView({ block: 'nearest' });
+    }
+  }
+}
+
 function createOptionsPanel() {
   const elmContainer = document.createElement('div');
 
@@ -216,49 +288,6 @@ function createOptionsPanel() {
   elmContainer.addEventListener(
     'blur',
     () => console.debug('Options panel blurred!'),
-    true
-  );
-
-  elmContainer.addEventListener(
-    'keydown',
-    (evt) => {
-      console.debug('Options panel key event:', evt.type, evt.charCode);
-
-      if (getKeyColor(evt.charCode || evt.keyCode) === 'green') {
-        return;
-      }
-
-      const activeTag = document.activeElement?.tagName;
-      const isTextInput =
-        activeTag === 'INPUT' &&
-        (document.activeElement.type === 'text' ||
-          document.activeElement.type === 'password');
-
-      if (evt.keyCode in ARROW_KEY_CODE) {
-        if (
-          isTextInput &&
-          (ARROW_KEY_CODE[evt.keyCode] === 'left' ||
-            ARROW_KEY_CODE[evt.keyCode] === 'right')
-        ) {
-          return;
-        }
-        navigate(ARROW_KEY_CODE[evt.keyCode]);
-      } else if (evt.keyCode === 13) {
-        // "OK" button
-        if (evt instanceof KeyboardEvent && !isTextInput) {
-          document.activeElement.click();
-        }
-        if (isTextInput) return;
-      } else if (evt.keyCode === 27 || evt.keyCode === 461) {
-        // Back button
-        showOptionsPanel(false);
-      } else if (isTextInput) {
-        return;
-      }
-
-      evt.preventDefault();
-      evt.stopPropagation();
-    },
     true
   );
 
@@ -398,6 +427,7 @@ function showOptionsPanel(visible) {
 
   if (visible && !optionsPanelVisible) {
     console.debug('Showing and focusing options panel!');
+    document.body.classList.add('snowtube-settings-open');
     optionsPanel.style.display = 'flex';
     const firstTab = optionsPanel.querySelector('.snowtube-ui-tab');
     if (firstTab instanceof HTMLElement) {
@@ -408,6 +438,7 @@ function showOptionsPanel(visible) {
     optionsPanelVisible = true;
   } else if (!visible && optionsPanelVisible) {
     console.debug('Hiding options panel!');
+    document.body.classList.remove('snowtube-settings-open');
     optionsPanel.style.display = 'none';
     optionsPanel.blur();
     optionsPanelVisible = false;
@@ -420,18 +451,8 @@ let lastColorActionTime = 0;
 const COLOR_ACTION_COOLDOWN_MS = 300;
 
 const eventHandler = (evt) => {
-  console.debug(
-    'Key event:',
-    evt.type,
-    evt.charCode,
-    evt.keyCode,
-    evt.defaultPrevented
-  );
-
   const keyColor = getKeyColor(evt.charCode || evt.keyCode);
   if (keyColor === 'green') {
-    console.debug('Taking over!');
-
     evt.preventDefault();
     evt.stopPropagation();
 
@@ -443,6 +464,43 @@ const eventHandler = (evt) => {
         showOptionsPanel(!optionsPanelVisible);
       }
     }
+    return false;
+  } else if (optionsPanelVisible) {
+    const activeEl = document.activeElement;
+    const isTextInput =
+      activeEl?.tagName === 'INPUT' &&
+      (activeEl.type === 'text' || activeEl.type === 'password');
+
+    if (evt.type === 'keydown') {
+      if (evt.keyCode in ARROW_KEY_CODE) {
+        if (
+          isTextInput &&
+          (ARROW_KEY_CODE[evt.keyCode] === 'left' ||
+            ARROW_KEY_CODE[evt.keyCode] === 'right')
+        ) {
+          return true;
+        }
+        navigateOptionsPanel(optionsPanel, ARROW_KEY_CODE[evt.keyCode]);
+      } else if (evt.keyCode === 13) {
+        if (isTextInput) return true;
+        if (
+          evt instanceof KeyboardEvent &&
+          activeEl instanceof HTMLElement &&
+          optionsPanel.contains(activeEl)
+        ) {
+          activeEl.click();
+        }
+      } else if (evt.keyCode === 27 || evt.keyCode === 461) {
+        showOptionsPanel(false);
+      } else if (isTextInput) {
+        return true;
+      }
+    } else if (isTextInput) {
+      return true;
+    }
+
+    evt.preventDefault();
+    evt.stopPropagation();
     return false;
   } else if (keyColor === 'blue') {
     evt.preventDefault();

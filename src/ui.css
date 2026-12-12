@@ -6,26 +6,25 @@
   bottom: 7%;
   display: flex;
   flex-direction: column;
+  --spatial-navigation-contain: contain;
+  contain: layout style paint;
   background: linear-gradient(
     160deg,
-    rgba(9, 22, 46, 0.94) 0%,
-    rgba(13, 33, 64, 0.94) 55%,
-    rgba(7, 17, 36, 0.96) 100%
+    rgba(9, 22, 46, 0.96) 0%,
+    rgba(13, 33, 64, 0.96) 55%,
+    rgba(7, 17, 36, 0.98) 100%
   );
-  backdrop-filter: blur(24px);
   color: #f4f8ff;
   border: 2px solid rgba(155, 212, 255, 0.36);
   border-radius: 24px;
   padding: 1.2em 1.5em 2.2em;
   font-size: 1.25rem;
   z-index: 1000;
-  box-shadow:
-    0 24px 80px rgba(0, 0, 0, 0.72),
-    0 0 60px rgba(120, 195, 255, 0.16);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.68);
   overflow: hidden;
 }
 
-/* Animated candy-cane trim along the top edge of the settings panel */
+/* Candy-cane trim along the top edge of the settings panel */
 .ytaf-ui-container::before {
   content: '';
   position: absolute;
@@ -45,7 +44,6 @@
     #ffffff 75%
   );
   background-size: 40px 40px;
-  animation: snowtubeCandyCane 1.6s linear infinite;
 }
 
 .ytaf-ui-container :focus {
@@ -73,8 +71,6 @@
   width: 44px;
   height: 64px;
   margin-right: 8px;
-  transform-origin: 50% 0;
-  animation: snowtubeUiOrnamentSwing 3.4s ease-in-out infinite alternate;
 }
 
 .snowtube-ui-ornament-string {
@@ -117,7 +113,6 @@
 .snowtube-ui-ornament-ball svg {
   width: 20px;
   height: 20px;
-  animation: snowtubeUiFlakeSpin 6s linear infinite;
 }
 
 .ytaf-ui-container h1 {
@@ -152,12 +147,6 @@
   background: rgba(20, 46, 86, 0.65);
   color: #d6ebff;
   cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition:
-    background-color 0.18s ease,
-    box-shadow 0.2s ease,
-    transform 0.18s ease;
 }
 
 .snowtube-ui-tab:hover {
@@ -168,30 +157,12 @@
   background: linear-gradient(135deg, #d8232a 0%, #9b1118 100%);
   border-color: rgba(255, 215, 106, 0.75);
   color: #ffffff;
-  box-shadow: 0 4px 18px rgba(216, 35, 42, 0.45);
+  box-shadow: 0 4px 14px rgba(216, 35, 42, 0.4);
 }
 
 .snowtube-ui-tab.is-active::before {
   content: '❄';
   margin-right: 0.35em;
-}
-
-.snowtube-ui-tab.is-active::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  background: linear-gradient(
-    120deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.28) 50%,
-    transparent 70%
-  );
-  transform: translateX(-140%);
-  animation: snowtubeTabShine 3.2s ease-in-out infinite;
-  pointer-events: none;
 }
 
 .snowtube-ui-body {
@@ -206,7 +177,6 @@
 
 .snowtube-ui-panel.is-active {
   display: block;
-  animation: snowtubePanelIn 0.28s ease-out;
 }
 
 .ytaf-ui-container input[type='checkbox'] {
@@ -257,8 +227,7 @@
 
 .snowtube-rpc-dot.state-connected {
   background: #4ef09c;
-  box-shadow: 0 0 10px rgba(78, 240, 156, 0.75);
-  animation: snowtubeDotPulse 2.2s ease-in-out infinite;
+  box-shadow: 0 0 8px rgba(78, 240, 156, 0.7);
 }
 
 .snowtube-rpc-dot.state-connecting,
@@ -295,39 +264,10 @@
   background: rgba(24, 58, 108, 0.85);
   color: #ffffff;
   cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.2s ease;
 }
 
 .snowtube-ui-btn:focus {
-  box-shadow:
-    0 0 0 3px rgba(255, 215, 106, 0.35),
-    0 0 22px rgba(255, 215, 106, 0.35);
-}
-
-.snowtube-ui-btn::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    120deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.3) 50%,
-    transparent 70%
-  );
-  transform: translateX(-140%);
-}
-
-.snowtube-ui-btn:hover::after,
-.snowtube-ui-btn:focus::after {
-  animation: snowtubeBtnShine 0.9s ease;
+  box-shadow: 0 0 0 3px rgba(255, 215, 106, 0.35);
 }
 
 .snowtube-ui-btn.is-primary {
@@ -375,21 +315,19 @@
 }
 
 .ytaf-notification-container .message {
-  background: rgba(10, 24, 48, 0.88);
-  backdrop-filter: blur(12px);
+  background: rgba(10, 24, 48, 0.94);
   color: #f4f8ff;
   padding: 0.85em 1.1em;
   margin: 0.45em;
   border-radius: 12px;
   border: 1px solid rgba(165, 215, 255, 0.25);
   border-right: 10px solid rgba(130, 210, 255, 0.65);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  transition: all 0.3s ease-in-out;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.25s ease-in-out;
   opacity: 1;
   line-height: 1.2;
   display: inline-block;
   float: right;
-  animation: snowtubeNoteIn 0.35s ease-out;
 }
 
 .ytaf-notification-container .message-hidden {
@@ -459,96 +397,4 @@
   transform: translateX(-50%);
   font-size: 1rem;
   color: rgba(255, 255, 255, 0.85);
-}
-
-/* ====================================================================
-   Snowtube festive UI motion
-   ==================================================================== */
-
-@keyframes snowtubeCandyCane {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 40px 0;
-  }
-}
-
-@keyframes snowtubeUiOrnamentSwing {
-  0% {
-    transform: rotate(-5deg);
-  }
-  100% {
-    transform: rotate(5deg);
-  }
-}
-
-@keyframes snowtubeUiFlakeSpin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes snowtubeTabShine {
-  0% {
-    transform: translateX(-140%);
-  }
-  60%,
-  100% {
-    transform: translateX(140%);
-  }
-}
-
-@keyframes snowtubePanelIn {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes snowtubeBtnShine {
-  0% {
-    transform: translateX(-140%);
-  }
-  100% {
-    transform: translateX(140%);
-  }
-}
-
-@keyframes snowtubeDotPulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.25);
-  }
-}
-
-@keyframes snowtubeNoteIn {
-  0% {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ytaf-ui-container::before,
-  .snowtube-ui-ornament,
-  .snowtube-ui-ornament-ball svg,
-  .snowtube-ui-tab.is-active::after,
-  .snowtube-rpc-dot.state-connected {
-    animation: none !important;
-  }
 }
