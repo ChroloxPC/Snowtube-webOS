@@ -84,7 +84,19 @@ _Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standa
 
 ## 📦 Installation Guide
 
-### Method 1: Quick Install (Prebuilt `.ipk` — No CLI Needed)
+### Method 1: Homebrew Channel Store (On-TV Custom Repository)
+
+1. Uninstall the official YouTube app from your LG TV.
+2. Open **Homebrew Channel** on your TV → go to **Settings** (⚙️) → **Repositories** → **Add repository**.
+3. Enter this repository URL and save:
+   ```text
+   https://raw.githubusercontent.com/ChroloxPC/Snowtube-webOS/main/apps.json
+   ```
+4. Return to the app list and install **Snowtube ❄️** directly from the store (future releases update straight from Homebrew Channel).
+
+---
+
+### Method 2: Quick Install (Prebuilt `.ipk` via Dev Manager)
 
 1. Download the latest `youtube.leanback.v4_*_all.ipk` from the [**Releases**](https://github.com/ChroloxPC/Snowtube-webOS/releases) page.
 2. Uninstall the official YouTube app from your LG TV.
@@ -93,7 +105,7 @@ _Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standa
 
 ---
 
-### Method 2: Windows (`CMD` — Command Prompt)
+### Method 3: Windows (`CMD` — Command Prompt)
 
 1. **Install prerequisites** (run in `cmd`):
    ```bat
@@ -134,7 +146,7 @@ _Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standa
 
 ---
 
-### Method 3: Linux (`Bash / Zsh`)
+### Method 4: Linux (`Bash / Zsh`)
 
 1. **Install Node.js >= 22, pnpm, and Git**:
    - **Ubuntu / Debian**:
@@ -164,7 +176,7 @@ _Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standa
 
 ---
 
-### Method 4: macOS (`Terminal`)
+### Method 5: macOS (`Terminal`)
 
 1. **Install prerequisites with Homebrew**:
    ```sh
@@ -187,7 +199,7 @@ _Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standa
 
 ---
 
-### Method 5: Android (`Termux`)
+### Method 6: Android (`Termux`)
 
 1. **Install packages in Termux**:
    ```sh
