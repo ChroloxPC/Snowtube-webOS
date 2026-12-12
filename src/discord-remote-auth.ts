@@ -4,6 +4,7 @@ import {
   fetchDiscordUser,
   type DiscordUserProfile
 } from './discord-auth';
+import { createSvgElement } from './svg-dom';
 
 const REMOTE_AUTH_WS_URL = 'wss://remote-auth-gateway.discord.gg/?v=2';
 const YOUTUBE_TV_URL = 'https://www.youtube.com/tv#/';
@@ -42,11 +43,36 @@ function base64ToArrayBuffer(b64: string): ArrayBuffer {
   return bytes.buffer;
 }
 
-function renderQrSvg(url: string): string {
+function renderQrSvgElement(url: string): SVGSVGElement {
   const qr = qrcode(0, 'M');
   qr.addData(url);
   qr.make();
-  return qr.createSvgTag({ cellSize: 6, margin: 3, scalable: true });
+  const count = qr.getModuleCount();
+  const margin = 3;
+  const total = count + margin * 2;
+  const svg = createSvgElement('svg', {
+    viewBox: `0 0 ${total} ${total}`,
+    shapeRendering: 'crispEdges'
+  });
+  svg.appendChild(
+    createSvgElement('rect', {
+      width: String(total),
+      height: String(total),
+      fill: '#ffffff'
+    })
+  );
+  let pathData = '';
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (qr.isDark(r, c)) {
+        pathData += `M${c + margin},${r + margin}h1v1h-1z`;
+      }
+    }
+  }
+  if (pathData) {
+    svg.appendChild(createSvgElement('path', { d: pathData, fill: '#000000' }));
+  }
+  return svg;
 }
 
 function parseScannedUserPayload(payload: string): {
@@ -81,10 +107,10 @@ function mountDiscordRemoteAuthPage() {
 
   document.title = 'Snowtube ❄️ — Discord QR Sign In';
   if (document.head) {
-    document.head.innerHTML = '';
+    document.head.replaceChildren();
   }
   if (document.body) {
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   }
 
   const head = document.head ?? document.createElement('head');
@@ -346,7 +372,7 @@ function mountDiscordRemoteAuthPage() {
           case 'pending_remote_init': {
             if (!msg.fingerprint) break;
             const raUrl = `https://discord.com/ra/${msg.fingerprint}`;
-            qrBox.innerHTML = renderQrSvg(raUrl);
+            qrBox.replaceChildren(renderQrSvgElement(raUrl));
             statusEl.textContent =
               'Scan this QR code with your Discord mobile app!';
             break;

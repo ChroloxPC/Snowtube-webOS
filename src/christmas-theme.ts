@@ -1,5 +1,6 @@
 import './christmas-theme.css';
 import { configAddChangeListener, configRead } from './config';
+import { createSnowflakeSvg, createSvgElement } from './svg-dom';
 
 let playbackObserver: MutationObserver | null = null;
 let playbackPoller: number | null = null;
@@ -115,29 +116,80 @@ function createShootingStar(): HTMLElement {
   return el;
 }
 
-const SANTA_SVG =
-  '<svg viewBox="0 0 260 90" fill="none" aria-hidden="true">' +
-  '<g class="snowtube-santa-reindeer" fill="#0d1b30">' +
-  '<ellipse cx="52" cy="50" rx="20" ry="9"/>' +
-  '<ellipse cx="86" cy="54" rx="17" ry="8"/>' +
-  '<path d="M70 48l14-12 4 4-10 12z"/>' +
-  '<path d="M101 52l12-10 4 4-9 10z"/>' +
-  '<path d="M80 34l-4-8 3-1 4 7zM84 32l2-9 3 1-1 8z"/>' +
-  '<path d="M111 40l-3-8 3-1 3 7zM115 38l3-8 3 1-2 8z"/>' +
-  '<path d="M38 56l-4 16h4l6-16zM52 57l-2 15h4l4-15zM88 58l-2 13h4l3-13zM100 58l1 13h4l-1-13z"/>' +
-  '</g>' +
-  '<path d="M150 46h52c8 0 14 6 14 12v4h-10l-2-6h-6l2 8h-46c-5 0-9-4-9-9s3-9 5-9z" fill="#9b1118"/>' +
-  '<path d="M140 66h84l-4 6h-80c-6 0-10-2-10-6z" fill="#ffd76a"/>' +
-  '<circle cx="170" cy="34" r="7" fill="#ffd9c2"/>' +
-  '<path d="M162 31c2-7 12-8 15-2l-3 5z" fill="#d8232a"/>' +
-  '<path d="M176 28c5 2 6 7 3 10" stroke="#ffffff" stroke-width="2"/>' +
-  '<rect x="162" y="42" width="16" height="10" rx="4" fill="#d8232a"/>' +
-  '</svg>';
+function createSantaSvg(): SVGSVGElement {
+  const svg = createSvgElement('svg', {
+    viewBox: '0 0 260 90',
+    fill: 'none',
+    'aria-hidden': 'true'
+  });
+
+  const reindeer = createSvgElement('g', {
+    class: 'snowtube-santa-reindeer',
+    fill: '#0d1b30'
+  });
+  reindeer.appendChild(
+    createSvgElement('ellipse', { cx: '52', cy: '50', rx: '20', ry: '9' })
+  );
+  reindeer.appendChild(
+    createSvgElement('ellipse', { cx: '86', cy: '54', rx: '17', ry: '8' })
+  );
+  for (const d of [
+    'M70 48l14-12 4 4-10 12z',
+    'M101 52l12-10 4 4-9 10z',
+    'M80 34l-4-8 3-1 4 7zM84 32l2-9 3 1-1 8z',
+    'M111 40l-3-8 3-1 3 7zM115 38l3-8 3 1-2 8z',
+    'M38 56l-4 16h4l6-16zM52 57l-2 15h4l4-15zM88 58l-2 13h4l3-13zM100 58l1 13h4l-1-13z'
+  ]) {
+    reindeer.appendChild(createSvgElement('path', { d }));
+  }
+  svg.appendChild(reindeer);
+
+  svg.appendChild(
+    createSvgElement('path', {
+      d: 'M150 46h52c8 0 14 6 14 12v4h-10l-2-6h-6l2 8h-46c-5 0-9-4-9-9s3-9 5-9z',
+      fill: '#9b1118'
+    })
+  );
+  svg.appendChild(
+    createSvgElement('path', {
+      d: 'M140 66h84l-4 6h-80c-6 0-10-2-10-6z',
+      fill: '#ffd76a'
+    })
+  );
+  svg.appendChild(
+    createSvgElement('circle', { cx: '170', cy: '34', r: '7', fill: '#ffd9c2' })
+  );
+  svg.appendChild(
+    createSvgElement('path', {
+      d: 'M162 31c2-7 12-8 15-2l-3 5z',
+      fill: '#d8232a'
+    })
+  );
+  svg.appendChild(
+    createSvgElement('path', {
+      d: 'M176 28c5 2 6 7 3 10',
+      stroke: '#ffffff',
+      'stroke-width': '2'
+    })
+  );
+  svg.appendChild(
+    createSvgElement('rect', {
+      x: '162',
+      y: '42',
+      width: '16',
+      height: '10',
+      rx: '4',
+      fill: '#d8232a'
+    })
+  );
+
+  return svg;
+}
 
 function createSantaFlyover(): HTMLElement {
   const el = document.createElement('div');
   el.className = 'snowtube-santa snowtube-xmas-ambient';
-  el.innerHTML = SANTA_SVG;
+  el.appendChild(createSantaSvg());
 
   const trail = document.createElement('span');
   trail.className = 'snowtube-santa-trail';
@@ -157,12 +209,7 @@ function showInAppOpeningAnimation() {
 
   const ornament = document.createElement('div');
   ornament.className = 'snowtube-xmas-intro-ornament';
-  ornament.innerHTML =
-    '<svg viewBox="-60 -60 120 120" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round">' +
-    '<line x1="0" y1="-42" x2="0" y2="42"/>' +
-    '<line x1="-36" y1="-21" x2="36" y2="21"/>' +
-    '<line x1="-36" y1="21" x2="36" y2="-21"/>' +
-    '</svg>';
+  ornament.appendChild(createSnowflakeSvg({ strokeWidth: 8 }));
 
   const textWrap = document.createElement('div');
   textWrap.className = 'snowtube-xmas-intro-text';

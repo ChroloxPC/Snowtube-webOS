@@ -18,6 +18,7 @@ import {
 } from './discord-rpc';
 import './ui.css';
 import { requireElement } from './player_api/helpers';
+import { createSnowflakeSvg } from './svg-dom';
 
 // We handle key events ourselves.
 window.__spatialNavigation__.keyMode = 'NONE';
@@ -223,7 +224,7 @@ function createOptionsPanel() {
     (evt) => {
       console.debug('Options panel key event:', evt.type, evt.charCode);
 
-      if (getKeyColor(evt.charCode) === 'green') {
+      if (getKeyColor(evt.charCode || evt.keyCode) === 'green') {
         return;
       }
 
@@ -279,14 +280,13 @@ function createOptionsPanel() {
 
   const ornament = document.createElement('div');
   ornament.className = 'snowtube-ui-ornament';
-  ornament.innerHTML =
-    '<span class="snowtube-ui-ornament-string"></span>' +
-    '<span class="snowtube-ui-ornament-ball">' +
-    '<svg viewBox="-60 -60 120 120" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round">' +
-    '<line x1="0" y1="-42" x2="0" y2="42"/>' +
-    '<line x1="-36" y1="-21" x2="36" y2="21"/>' +
-    '<line x1="-36" y1="21" x2="36" y2="-21"/>' +
-    '</svg></span>';
+  const ornamentString = document.createElement('span');
+  ornamentString.className = 'snowtube-ui-ornament-string';
+  const ornamentBall = document.createElement('span');
+  ornamentBall.className = 'snowtube-ui-ornament-ball';
+  ornamentBall.appendChild(createSnowflakeSvg({ strokeWidth: 9 }));
+  ornament.appendChild(ornamentString);
+  ornament.appendChild(ornamentBall);
 
   header.appendChild(headingWrap);
   header.appendChild(ornament);
@@ -416,6 +416,9 @@ function showOptionsPanel(visible) {
 
 window.ytaf_showOptionsPanel = showOptionsPanel;
 
+let lastColorActionTime = 0;
+const COLOR_ACTION_COOLDOWN_MS = 300;
+
 const eventHandler = (evt) => {
   console.debug(
     'Key event:',
@@ -425,33 +428,42 @@ const eventHandler = (evt) => {
     evt.defaultPrevented
   );
 
-  if (getKeyColor(evt.charCode) === 'green') {
+  const keyColor = getKeyColor(evt.charCode || evt.keyCode);
+  if (keyColor === 'green') {
     console.debug('Taking over!');
 
     evt.preventDefault();
     evt.stopPropagation();
 
     if (evt.type === 'keydown') {
-      // Toggle visibility.
-      showOptionsPanel(!optionsPanelVisible);
+      const now = Date.now();
+      if (now - lastColorActionTime >= COLOR_ACTION_COOLDOWN_MS) {
+        lastColorActionTime = now;
+        // Toggle visibility.
+        showOptionsPanel(!optionsPanelVisible);
+      }
     }
     return false;
-  } else if (getKeyColor(evt.charCode) === 'blue') {
+  } else if (keyColor === 'blue') {
     evt.preventDefault();
     evt.stopPropagation();
 
     if (evt.type === 'keydown') {
-      // Toggle Audio-Only mode.
-      initAudioOnlyToggle();
+      const now = Date.now();
+      if (now - lastColorActionTime >= COLOR_ACTION_COOLDOWN_MS) {
+        lastColorActionTime = now;
+        // Toggle Audio-Only mode.
+        initAudioOnlyToggle();
+      }
     }
     return false;
   }
   return true;
 };
 
-document.addEventListener('keydown', eventHandler, true);
-document.addEventListener('keypress', eventHandler, true);
-document.addEventListener('keyup', eventHandler, true);
+window.addEventListener('keydown', eventHandler, true);
+window.addEventListener('keypress', eventHandler, true);
+window.addEventListener('keyup', eventHandler, true);
 
 const COLOR_MAP = {
   red: 'rgba(255, 0, 0, 0.9)',

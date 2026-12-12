@@ -1,4 +1,5 @@
 import './boot-splash.css';
+import { createSnowflakeSvg } from './svg-dom';
 import { extractLaunchParams, handleLaunch } from './utils';
 
 function buildBootSplash() {
@@ -55,19 +56,13 @@ function buildBootSplash() {
 
   const ornament = document.createElement('div');
   ornament.className = 'snowtube-boot-ornament';
-  ornament.innerHTML =
-    '<svg class="snowtube-boot-flake-svg" viewBox="-60 -60 120 120" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round">' +
-    '<line x1="0" y1="-44" x2="0" y2="44"/>' +
-    '<line x1="-38" y1="-22" x2="38" y2="22"/>' +
-    '<line x1="-38" y1="22" x2="38" y2="-22"/>' +
-    '<g stroke-width="5">' +
-    '<line x1="0" y1="-28" x2="-11" y2="-39"/><line x1="0" y1="-28" x2="11" y2="-39"/>' +
-    '<line x1="0" y1="28" x2="-11" y2="39"/><line x1="0" y1="28" x2="11" y2="39"/>' +
-    '<line x1="-24" y1="-14" x2="-36" y2="-8"/><line x1="-24" y1="-14" x2="-30" y2="-27"/>' +
-    '<line x1="24" y1="14" x2="36" y2="8"/><line x1="24" y1="14" x2="30" y2="27"/>' +
-    '<line x1="-24" y1="14" x2="-36" y2="8"/><line x1="-24" y1="14" x2="-30" y2="27"/>' +
-    '<line x1="24" y1="-14" x2="36" y2="-8"/><line x1="24" y1="-14" x2="30" y2="-27"/>' +
-    '</g></svg>';
+  ornament.appendChild(
+    createSnowflakeSvg({
+      className: 'snowtube-boot-flake-svg',
+      strokeWidth: 7,
+      detailed: true
+    })
+  );
   center.appendChild(ornament);
 
   const title = document.createElement('div');
