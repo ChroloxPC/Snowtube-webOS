@@ -1,7 +1,6 @@
 import { configAddChangeListener, configRead } from './config';
 import { CustomEventTarget, TypedCustomEvent } from './custom-event-target';
 import {
-  consumeCrossOriginAuthTransfer,
   discordAuthEvents,
   fetchDiscordUser,
   formatDiscordDisplayName,
@@ -813,22 +812,16 @@ export function initDiscordRpc() {
   if (initialized) return;
   initialized = true;
 
-  const transferred = consumeCrossOriginAuthTransfer();
-  if (transferred) {
-    const display = formatDiscordDisplayName(transferred.user);
-    showNotification(`Discord RPC connected as ${display} ❄️`, 3500, 'green');
-  } else {
-    // Refresh cached user profile silently if token exists
-    const stored = readStoredDiscordAuth();
-    if (stored && !stored.user) {
-      void fetchDiscordUser(stored.token)
-        .then((user) => {
-          writeStoredDiscordAuth({ token: stored.token, user });
-        })
-        .catch(() => {
-          // Gateway connect will handle invalid tokens
-        });
-    }
+  // Refresh cached user profile silently if token exists
+  const stored = readStoredDiscordAuth();
+  if (stored && !stored.user) {
+    void fetchDiscordUser(stored.token)
+      .then((user) => {
+        writeStoredDiscordAuth({ token: stored.token, user });
+      })
+      .catch(() => {
+        // Gateway connect will handle invalid tokens
+      });
   }
 
   discordAuthEvents.addEventListener('authChange', () => {

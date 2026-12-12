@@ -1,6 +1,5 @@
 import './discord-auth-screen.css';
 import {
-  DISCORD_RA_URL,
   type DiscordUserProfile,
   type StoredDiscordAuth
 } from './discord-auth';
@@ -100,14 +99,9 @@ function startMode(mode: AuthMode) {
 
   const BridgeCtor = getPalmServiceBridge();
   if (!BridgeCtor) {
-    qrBoxEl.textContent = 'Bridge unavailable';
+    qrBoxEl.textContent = 'Unavailable';
     statusEl.textContent =
-      'webOS service bridge unavailable. Launching browser QR fallback…';
-    window.setTimeout(() => {
-      if (authModalOpen) {
-        window.location.href = DISCORD_RA_URL;
-      }
-    }, 1000);
+      'webOS service bridge unavailable in this browser context. Relaunch Snowtube from TV Home.';
     return;
   }
 

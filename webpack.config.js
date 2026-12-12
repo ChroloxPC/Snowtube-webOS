@@ -22,14 +22,19 @@ const makeConfig = (_env, argv) => [
      * NOTE: Builds with devtool = 'eval' contain very big eval chunks which seem
      * to cause segfaults (at least) on nodeJS v0.12.2 used on webOS 3.x.
      */
-    devtool: argv.mode === 'development' ? 'inline-source-map' : 'source-map',
+    devtool: argv.mode === 'development' ? 'inline-source-map' : false,
 
     optimization: {
       /**
        * terser doesn't pickup browserlist config
        * See: https://github.com/terser/terser/issues/235
        */
-      minimizer: [new TerserPlugin({ terserOptions: { ecma: 5 } })]
+      minimizer: [
+        new TerserPlugin({
+          extractComments: false,
+          terserOptions: { ecma: 5 }
+        })
+      ]
     },
 
     entry: {
@@ -85,6 +90,7 @@ const makeConfig = (_env, argv) => [
           {
             context: 'assets',
             from: '**/*',
+            globOptions: { ignore: ['**/icon-512.png'] },
             transform: {
               transformer(input, absolutePath) {
                 if (basename(absolutePath) === 'appinfo.json') {

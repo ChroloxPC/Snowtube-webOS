@@ -33,7 +33,7 @@ _Ad-Free Playback • SponsorBlock • Festive Winter UI & Animations • Standa
 </p>
 
 <p align="center">
-  <img src="./assets/splashBackground-v1.png" alt="Snowtube Winter Christmas Splash Screen" width="88%" />
+  <img src="./assets/splashBackground-v1.jpg" alt="Snowtube Winter Christmas Splash Screen" width="88%" />
 </p>
 
 |                     Snowtube Settings (`[GREEN]` Button)                     |                       Discord QR Login & PreMiD Rich Presence                        |

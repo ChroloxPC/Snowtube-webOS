@@ -10,9 +10,9 @@
   "extraLargeIcon": "extraLargeIcon.png",
   "playIcon": "playIcon.png",
   "iconColor": "#8f0f18",
-  "splashBackground": "splashBackground-v1.png",
-  "imageForRecents": "imageForRecents.png",
-  "bgImage": "bgImage.png",
+  "splashBackground": "splashBackground-v1.jpg",
+  "imageForRecents": "splashBackground-v1.jpg",
+  "bgImage": "splashBackground-v1.jpg",
   "support360Content": true,
   "checkUpdateOnLaunch": false,
   "accessibility": {

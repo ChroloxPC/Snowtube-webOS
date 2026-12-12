@@ -1,9 +1,6 @@
 import { CustomEventTarget, TypedCustomEvent } from './custom-event-target';
 
 export const DISCORD_AUTH_STORAGE_KEY = 'snowtube-discord-auth';
-export const DISCORD_RA_HASH = '#snowtube-discord-ra';
-export const DISCORD_RA_URL = `https://discord.com/robots.txt${DISCORD_RA_HASH}`;
-export const DISCORD_TRANSFER_PREFIX = 'SNOWTUBE_DISCORD_AUTH:';
 
 export interface DiscordUserProfile {
   id: string;
@@ -103,52 +100,8 @@ export async function fetchDiscordUser(
   };
 }
 
-export async function loginWithDiscordToken(
-  rawToken: string
-): Promise<StoredDiscordAuth> {
-  const cleanToken = rawToken.trim().replace(/^["']|["']$/g, '');
-  const user = await fetchDiscordUser(cleanToken);
-  const auth: StoredDiscordAuth = { token: cleanToken, user };
-  writeStoredDiscordAuth(auth);
-  return auth;
-}
-
 export function signOutDiscord() {
   writeStoredDiscordAuth(null);
-}
-
-export function startQrRemoteAuthFlow() {
-  window.location.href = DISCORD_RA_URL;
-}
-
-export function consumeCrossOriginAuthTransfer(): StoredDiscordAuth | null {
-  try {
-    if (
-      typeof window.name !== 'string' ||
-      !window.name.startsWith(DISCORD_TRANSFER_PREFIX)
-    ) {
-      return null;
-    }
-
-    const payload = window.name.slice(DISCORD_TRANSFER_PREFIX.length);
-    window.name = '';
-
-    const parsed = JSON.parse(payload) as Partial<StoredDiscordAuth>;
-    if (!parsed || typeof parsed.token !== 'string' || !parsed.token.trim()) {
-      return null;
-    }
-
-    const auth: StoredDiscordAuth = {
-      token: parsed.token.trim(),
-      user: parsed.user ?? null
-    };
-    writeStoredDiscordAuth(auth);
-    return auth;
-  } catch (err) {
-    console.warn('[discord-auth] Failed to consume QR auth transfer:', err);
-    window.name = '';
-    return null;
-  }
 }
 
 export function formatDiscordDisplayName(
